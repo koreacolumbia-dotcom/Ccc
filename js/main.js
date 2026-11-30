@@ -304,19 +304,20 @@
   function dramaChars(chars, el, ghost, scr, t, s, o) {
     var u = t - s;
     if (u < 0) return 0;
-    var g = Math.exp(-u / 0.10) * 0.9 + (u > 0.16 ? Math.exp(-(u - 0.16) / 0.06) * 0.45 : 0);
+    var g = Math.exp(-u / 0.10) * 1.0 + (u > 0.15 ? Math.exp(-(u - 0.15) / 0.055) * 0.55 : 0);
     g = Math.min(g, 1);
-    var shake = Math.sin(u * 96) * 11 * Math.exp(-u / 0.14);
+    var shake = Math.sin(u * 104) * 17 * Math.exp(-u / 0.13)
+              + Math.sin(u * 41) * 6 * Math.exp(-u / 0.28);
     var out = ease.inCubic(tw(u, 0.26, o.outDur || 0.62));
 
     if (el) {
       el.style.transform =
         'translateY(-50%) translate3d(' + r1(shake) + 'px,' + r1(-out * 10) + 'px,0) ' +
         'scale(' + r3(1 + 0.055 * out) + ')';
-      var f = 'blur(' + r2(out * 16 + g * 1.6) + 'px)';
+      var f = 'blur(' + r2(out * 17 + g * 1.2) + 'px) brightness(' + r3(1 + g * 0.55) + ') contrast(' + r3(1 + g * 0.25) + ')';
       if (el.__f !== f) { el.__f = f; el.style.filter = f; }
       var ts = g > 0.05
-        ? r1(g * 5) + 'px 0 rgba(226,58,42,.85), ' + r1(-g * 5) + 'px 0 rgba(79,168,234,.55)'
+        ? r1(g * 9) + 'px 0 rgba(226,58,42,.95), ' + r1(-g * 9) + 'px 0 rgba(79,168,234,.65)'
         : '0 0 60px rgba(0,0,0,.55)';
       if (el.__ts !== ts) { el.__ts = ts; el.style.textShadow = ts; }
       el.style.opacity = r2(1 - out);
@@ -324,18 +325,19 @@
 
     /* per-letter glitch */
     if (chars) for (var i = 0; i < chars.length; i++) {
-      var d = (hash(i * 3.7 + Math.floor(t * 30)) - 0.5) * 26 * g;
-      var dy = (hash(i * 7.1 + Math.floor(t * 24)) - 0.5) * 7 * g;
+      var d = (hash(i * 3.7 + Math.floor(t * 30)) - 0.5) * 38 * g;
+      var dy = (hash(i * 7.1 + Math.floor(t * 24)) - 0.5) * 11 * g;
       setS(chars[i], 'transform', 'translate3d(' + r1(d) + 'px,' + r1(dy) + 'px,0)');
     }
 
     /* afterimage */
     if (ghost) {
-      var ga = g * 0.5;
+      var ga = g * 0.62;
       setS(ghost, 'opacity', r2(ga));
       setS(ghost, 'transform',
-        'translate3d(' + r1(38 + u * 150) + 'px,' + r1((hash(9) - .5) * 12) + 'px,0) scaleX(1.04)');
-      setS(ghost, 'filter', 'blur(' + r1(4 + u * 26) + 'px) saturate(.4)');
+        'translate3d(' + r1(44 + u * 190) + 'px,' + r1((hash(9) - .5) * 14) + 'px,0) scaleX(1.05)');
+      setS(ghost, 'filter', 'blur(' + r1(3 + u * 30) + 'px) saturate(.35)');
+      setS(ghost, 'textShadow', '8px 0 rgba(226,58,42,.9), -8px 0 rgba(79,168,234,.7)');
     }
 
     /* scratches */
@@ -344,7 +346,7 @@
       var k = tw(u, st, st + 0.24);
       var x = lerp(-40, 150, ease.outCubic(k));
       var on = k > 0 && k < 1;
-      setS(scr[j], 'opacity', on ? String(r2(0.9 * (1 - k * 0.75))) : '0');
+      setS(scr[j], 'opacity', on ? String(r2(1 - k * 0.6)) : '0');
       setS(scr[j], 'transform',
         'translate3d(' + r1(x) + '%,' + r1((hash(j + 2) - 0.5) * 24) + 'px,0) ' +
         'rotate(' + r1((hash(j + 5) - 0.5) * 4) + 'deg) scaleX(' + r3(0.35 + hash(j + 8)) + ')');
@@ -452,6 +454,7 @@
     sceneAType(t);
     nameA(nm[2], null, nmSub[2], t, { inT: 5.52, dist: 46, subT: 5.92, strike: 8.96, typed: true });
 
+    tearStrike(nm[2], t, 8.96);
     var d3 = dramaChars(typeChars, nm[2], nmGhost[2], nmScr[2], t, 8.96, { outDur: 0.58 });
     /* the caret + underline belong to the typewriter, not the drama */
     tunder3.style.transform = 'scaleX(' + r3(ease.outCubic(tw(t, 7.10, 7.32)) * (1 - tw(t, 8.16, 8.30))) + ')';
@@ -481,6 +484,16 @@
     scA.style.filter = dim > 0 ? 'brightness(' + r3(1 - 0.32 * dim) + ')' : 'none';
   }
 
+  function tearStrike(el, t, s) {
+    if (!el) return;
+    var st = el.querySelector('.strike');
+    if (!st) return;
+    var u = t - s;
+    if (u < 0) { st.style.opacity = 0; st.style.transform = 'scaleX(0)'; return; }
+    st.style.transform = 'scaleX(' + r3(ease.outQuint(tw(u, 0, 0.13))) + ')';
+    st.style.opacity = r2(1 - tw(u, 0.34, 0.60));
+  }
+
   function nameA(el, chars, sub, t, o) {
     if (!el) return;
     var a = ease.outCubic(tw(t, o.inT, o.inT + 0.42));
@@ -492,6 +505,7 @@
       sub.style.transform = 'translate3d(0,' + r1((1 - sk) * 10) + 'px,0)';
     }
     if (!o.typed) {
+      tearStrike(el, t, o.strike);
       dramaChars(chars, el, el.querySelector('.ghost'),
         el.querySelectorAll('.scr i'), t, o.strike, { outDur: 0.62 });
     }
@@ -523,7 +537,7 @@
 
   /* ============================================================ SCENE B */
   var bWord = $('bWord'), bCap = $('bCap'), bRule = $('bRule');
-  var bTagL = $('bTagL'), bTagR = $('bTagR'), bTagBL = $('bTagBL'), bTagBR = $('bTagBR'), bTC = $('bTC');
+  var bTagL = $('bTagL'), bTagR = $('bTagR'), bTagBR = $('bTagBR'), bTC = $('bTC');
 
   function tagIn(el, t, t0, t1, t2, t3) {
     var a = ease.outCubic(tw(t, t0, t1));
@@ -535,7 +549,6 @@
   function sceneB(t) {
     tagIn(bTagL, t, 10.76, 11.10, 0, 0);
     tagIn(bTagR, t, 10.80, 11.14, 0, 0);
-    tagIn(bTagBL, t, 10.84, 11.18, 0, 0);
     tagIn(bTagBR, t, 10.88, 11.22, 0, 0);
 
     /* the word: a clip reveal on the drop, then it withdraws */
@@ -592,27 +605,21 @@
 
   /* ============================================================ SCENE D */
   var wTl = $('wTl'), wTr = $('wTr'), wCount = $('wCount'), wNum = $('wNum'), wRule = $('wRule');
-  var cropFrame = $('cropFrame'), wIdx = $('wIdx'), wIdxNum = $('wIdxNum');
+  var wIdx = $('wIdx'), wIdxNum = $('wIdxNum');
   var IDX = [34.06, 34.66, 35.24, 35.91, 36.51, 36.89];
 
   function sceneD(t) {
     tagIn(wTl, t, 26.58, 26.94, 33.6, 33.9);
     tagIn(wTr, t, 26.62, 26.98, 33.6, 33.9);
 
-    var ck = ease.outCubic(tw(t, 26.60, 26.96)) * (1 - ease.inCubic(tw(t, 31.30, 31.56)));
+    var ck = ease.outCubic(tw(t, 26.60, 26.96)) * (1 - ease.inCubic(tw(t, 33.62, 33.92)));
     wCount.style.opacity = r2(ck);
     wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 26.6, 27.0))) * 18) + 'px,0)';
     var count = Math.floor(clamp((t - 26.55) / 0.062, 0, 80));
     var cs = ('00' + count).slice(-3);
     if (wNum.textContent !== cs) wNum.textContent = cs;
 
-    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 26.70, 27.30)) * (1 - tw(t, 31.30, 31.56))) + 'px';
-
-    /* crop marks frame the inset wall */
-    var cfa = ease.outCubic(tw(t, 31.56, 31.94)) * (1 - tw(t, 33.7, 33.98));
-    cropFrame.style.opacity = r2(cfa);
-    cropFrame.style.left = '96px'; cropFrame.style.top = '96px';
-    cropFrame.style.width = '860px'; cropFrame.style.height = '484px';
+    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 26.70, 27.30)) * (1 - tw(t, 33.62, 33.92))) + 'px';
 
     /* montage index */
     var idxA = ease.outCubic(tw(t, 34.08, 34.30));
