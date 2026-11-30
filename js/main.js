@@ -1,5 +1,5 @@
 /* =====================================================================
-   COLUMBIA CREATOR CREW — STORM II  ·  45s web opening  ·  v2
+   COLUMBIA CREATOR CREW — STORM II  ·  30s web opening  ·  v3
    <audio>.currentTime is the master clock. Every plane, camera move,
    letter and scratch is a pure function of that time, so the picture can
    never drift from the record.
@@ -184,9 +184,24 @@
     }
   }
 
+  /* split-screen seams — Columbia blue hairlines on the panel edges */
+  var seamsBox = $('seams');
+  var SEAMS = seamsBox ? Array.prototype.slice.call(seamsBox.querySelectorAll('i')) : [];
+  function drawSeams(list) {
+    for (var i = 0; i < SEAMS.length; i++) {
+      var s = list[i];
+      if (!s) { setS(SEAMS[i], 'opacity', '0'); continue; }
+      setS(SEAMS[i], 'left', r1(s.x) + 'px');
+      setS(SEAMS[i], 'top', r1(s.y) + 'px');
+      setS(SEAMS[i], 'height', r1(s.h) + 'px');
+      setS(SEAMS[i], 'opacity', String(r3(s.op)));
+    }
+  }
+
   /* the edit: place every active cut for time t */
   function renderPlanes(t) {
     var i, P;
+    var seamList = [];
     for (i = 0; i < PLANE_ORDER.length; i++) {
       P = PLANE_ORDER[i];
       P.on = false;
@@ -224,9 +239,18 @@
       var crop = !!c.crop;
       if (P.crop !== crop) { P.crop = crop; P.el.classList.toggle('crop', crop); }
 
+      /* blue hairline on the split edge */
+      if (c.seam && seamList.length < SEAMS.length) {
+        var sx = c.seam[0];
+        for (var si = 0; si < c.seam.length && seamList.length < SEAMS.length; si++) {
+          seamList.push({ x: c.seam[si], y: r[1], h: r[3], op: op });
+        }
+      }
+
       /* slow push-in / pull-out of the picture inside the window */
       var pu = (c.push || [1.02, 1.10]);
       var pr = c.t1 > c.t0 ? c01((t - c.t0) / (c.t1 - c.t0)) : 0;
+      if (c.step) pr = Math.round(pr * c.step) / c.step;
       var sc = lerp(pu[0], pu[1], ease.inOutSine(pr));
       setS(P.v, 'transform', 'scale(' + r3(sc) + ')');
       setS(P.v, 'objectPosition', c.pos || '50% 50%');
@@ -234,6 +258,8 @@
       P.on = true;
       setWant(P, (t - c.t0) * (c.rate || 1) + (c.off || 0), c.rate || 1);
     }
+
+    drawSeams(seamList);
   }
 
   /* ============================================================ SCENE A */
@@ -241,7 +267,7 @@
   var scA = $('sc-name'), scB = $('sc-drop'), scC = $('sc-edit'), scD = $('sc-wall'), scE = $('sc-end');
   var pushA = $('pushA');
 
-  var histEyebrow = $('histEyebrow'), histHair = $('histHair'), histPeriod = $('histPeriod');
+  var histEyebrow = $('histEyebrow'), histHair = $('histHair'), histPeriod = $('histPeriod'), histList = $('histList');
   var histItems = [$('h1'), $('h2'), $('h3'), $('h4')];
   var h3typo = $('h3typo'), h3fix = $('h3fix');
   var nm = [$('nm1'), $('nm2'), $('nm3'), $('nm4')];
@@ -413,20 +439,23 @@
     var micro = Math.sin(t * 0.9) * 1.2;
     setS(pushA, 'transform', 'scale(' + r3(1 + 0.085 * pk) + ') translate3d(0,' + r1(-10 * pk + micro * 0.25) + 'px,0)');
 
-    /* history head */
+    /* history head — clears as the adopted name takes over */
     var hk = ease.outCubic(tw(t, 0.95, 1.55));
-    histEyebrow.style.opacity = r2(hk);
+    var outA = 1 - ease.inOutSine(tw(t, 9.42, 9.88));
+    histEyebrow.style.opacity = r2(hk * outA);
     histEyebrow.style.transform = 'translate3d(0,' + r1((1 - hk) * 12) + 'px,0)';
     histHair.style.transform = 'scaleX(' + r3(ease.inOutCubic(tw(t, 1.05, 1.85))) + ')';
-    histPeriod.style.opacity = r2(ease.outCubic(tw(t, 1.30, 1.90)));
-    histPeriod.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 1.30, 1.90))) * 10) + 'px,0)';
+    var hp = ease.outCubic(tw(t, 1.30, 1.90));
+    histPeriod.style.opacity = r2(hp * outA);
+    histPeriod.style.transform = 'translate3d(0,' + r1((1 - hp) * 10) + 'px,0)';
+    if (histList) histList.style.opacity = r3(outA);
 
     /* history rows: appear — tear — dim */
     var rows = [
       { inT: 1.62, strikeT: 2.46, dimT: 2.78 },
       { inT: 3.58, strikeT: 4.60, dimT: 4.94 },
       { inT: 5.58, strikeT: 8.96, dimT: 9.30 },
-      { inT: 9.42, strikeT: -1, dimT: -1 }
+      { inT: 9.18, strikeT: -1, dimT: -1 }
     ];
     for (var i = 0; i < 4; i++) {
       var el = histItems[i], r = rows[i];
@@ -466,19 +495,19 @@
     note3.style.opacity = r2(nk * (1 - tw(t, 8.10, 8.26)));
     note3.style.transform = 'translate3d(0,' + r1((1 - nk) * 8) + 'px,0)';
 
-    /* ---- 04 CREATOR CREW : adopted ---- */
-    var n4in = t >= 9.40;
-    if (n4in) {
-      letters(nmChars[3], t, 9.44, 0.017, 0.52, 52);
-      var s4 = ease.outCubic(tw(t, 9.96, 10.30));
+    /* ---- 04 CREATOR CREW : adopted, then absorbed by the drop ---- */
+    if (t >= 9.26) {
+      letters(nmChars[3], t, 9.28, 0.016, 0.44, 44);
+      var s4 = ease.outCubic(tw(t, 9.72, 10.02));
       nmSub[3].style.opacity = r2(s4);
       nmSub[3].style.transform = 'translate3d(0,' + r1((1 - s4) * 10) + 'px,0)';
-      var grow = 1 + 0.06 * ease.inOutSine(tw(t, 10.06, CUE.B));
-      var fade4 = 1 - ease.inCubic(tw(t, 10.34, 10.62));
-      nm[3].style.opacity = r2(fade4);
-      nm[3].style.filter = fade4 < 0.99 ? 'blur(' + r2((1 - fade4) * 8) + 'px)' : 'none';
-      nm[3].style.transform = 'translateY(-50%) scale(' + r3(grow) + ')';
-      nm[3].style.transformOrigin = '0% 60%';
+      /* 9.96 → 10.62 : the name is pulled into the lens; the drop lands on it */
+      var ab = ease.inCubic(tw(t, 9.96, 10.62));
+      nm[3].style.opacity = r2(1 - ab * 0.96);
+      nm[3].style.filter = ab > 0.004 ? 'blur(' + r2(ab * 18) + 'px) brightness(' + r3(1 + ab * 0.5) + ')' : 'none';
+      nm[3].style.clipPath = 'inset(' + r1(ab * 20) + '% ' + r1(ab * 12) + '% ' + r1(ab * 20) + '% ' + r1(ab * 6) + '%)';
+      nm[3].style.transform = 'translate3d(' + r1(-ab * 130) + 'px,' + r1(-ab * 16) + 'px,0) scale(' + r3(1 + ab * 1.5) + ')';
+      nm[3].style.transformOrigin = '50% 55%';
     } else {
       nm[3].style.opacity = 0;
     }
@@ -540,8 +569,25 @@
   }
 
   /* ============================================================ SCENE B */
-  var bWord = $('bWord'), bCap = $('bCap'), bRule = $('bRule');
+  var bLock = $('bLock'), bBrand = $('bBrand'), bRule2 = $('bRule2'), bSub2 = $('bSub2');
+  var bMini = $('bMini');
+  var bChars1 = splitLetters($('bNameL1')), bChars2 = splitLetters($('bNameL2'));
   var bTagL = $('bTagL'), bTagR = $('bTagR'), bTagBR = $('bTagBR'), bTC = $('bTC');
+
+  /* a word that slams out of the lens: falls in, overshoots, settles */
+  function slam(chars, t, t0, stagger, dur) {
+    if (!chars || !chars.length) return 1;
+    var last = 0;
+    for (var i = 0; i < chars.length; i++) {
+      var k = c01((t - (t0 + i * stagger)) / dur);
+      var e = ease.outQuint(k);
+      setS(chars[i], 'opacity', r2(c01(k * 14)));
+      setS(chars[i], 'transform',
+        'translate3d(0,' + r1((1 - e) * -36) + 'px,0) scale(' + r3(1 + (1 - e) * 0.24) + ')');
+      if (e > last) last = e;
+    }
+    return last;
+  }
 
   function tagIn(el, t, t0, t1, t2, t3) {
     var a = ease.outCubic(tw(t, t0, t1));
@@ -551,25 +597,40 @@
   }
 
   function sceneB(t) {
-    tagIn(bTagL, t, 10.76, 11.10, 0, 0);
-    tagIn(bTagR, t, 10.80, 11.14, 0, 0);
-    tagIn(bTagBR, t, 10.88, 11.22, 0, 0);
+    /* corner labels — gone before the tone flip */
+    tagIn(bTagL, t, 10.72, 11.06, 15.20, 15.58);
+    tagIn(bTagR, t, 10.76, 11.10, 15.20, 15.58);
+    tagIn(bTagBR, t, 10.84, 11.18, 15.20, 15.58);
 
-    /* the word: a clip reveal on the drop, then it withdraws */
-    var wk = ease.outQuint(tw(t, 10.78, 11.42));
-    var wout = ease.inCubic(tw(t, 13.30, 13.78));
-    bWord.style.clipPath = 'inset(0 ' + r1((1 - wk) * 100) + '% 0 0)';
-    bWord.style.opacity = r2(c01(wk) * (1 - wout));
-    var push = 1 + 0.05 * ease.inOutSine(tw(t, 10.9, 13.3));
-    bWord.style.transform = 'translate3d(0,' + r1(wout * -26) + 'px,0) scale(' + r3(push) + ')';
-    bWord.style.transformOrigin = '0% 70%';
+    /* ---- the name : COLUMBIA / CREATOR / CREW ---- */
+    var bk = ease.outCubic(tw(t, 10.70, 11.02));
+    bBrand.style.opacity = r2(bk);
+    bBrand.style.letterSpacing = r3(lerp(0.64, 0.44, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
 
-    var ck = ease.outCubic(tw(t, 11.10, 11.50));
-    var cout = ease.inCubic(tw(t, 12.30, 12.66));
-    bCap.style.opacity = r2(ck * (1 - cout));
-    bCap.style.transform = 'translate3d(0,' + r1((1 - ck) * 10) + 'px,0)';
+    slam(bChars1, t, 10.79, 0.026, 0.34);
+    slam(bChars2, t, 10.93, 0.030, 0.34);
 
-    bRule.style.transform = 'scaleX(' + r3(ease.outCubic(tw(t, 10.94, 11.40)) * (1 - tw(t, 12.30, 12.66))) + ')';
+    /* the lockup is punched by the record, then leaves upward */
+    var p = punch(t) * 0.022;
+    var ex = ease.inCubic(tw(t, 13.06, 13.40));
+    bLock.style.opacity = r2(1 - ex);
+    bLock.style.filter = ex > 0.004 ? 'blur(' + r2(ex * 16) + 'px)' : 'none';
+    bLock.style.clipPath = 'inset(0 0 ' + r1(ex * 62) + '% 0)';
+    bLock.style.transform = 'translate3d(' + r1(-ex * 190) + 'px,' + r1(-ex * 26) + 'px,0) scale(' + r3(1 + p + ex * 0.05) + ')';
+    bLock.style.transformOrigin = '0% 82%';
+
+    /* blue rule + credit line */
+    var rk = ease.outCubic(tw(t, 11.26, 11.72));
+    bRule2.style.transform = 'scaleX(' + r3(rk * (1 - tw(t, 13.08, 13.44))) + ')';
+    var sk = ease.outCubic(tw(t, 11.50, 11.90));
+    bSub2.style.opacity = r2(sk * (1 - tw(t, 13.08, 13.44)));
+    bSub2.style.transform = 'translate3d(0,' + r1((1 - sk) * 9) + 'px,0)';
+
+    /* the corner tag keeps the name in frame while the picture runs */
+    var mk = ease.outCubic(tw(t, 13.58, 13.96));
+    var mo = ease.inCubic(tw(t, 15.40, 15.62));
+    bMini.style.opacity = r2(mk * (1 - mo));
+    bMini.style.transform = 'translate3d(0,' + r1((1 - mk) * 8 - mo * 6) + 'px,0)';
 
     /* timecode readout rolls with the clock */
     var fr = Math.floor((t % 1) * 24);
@@ -581,55 +642,76 @@
   /* ============================================================ SCENE C */
   var chs = [$('ch1'), $('ch2'), $('ch3'), $('ch4')];
   var CH = [
-    { t0: 15.64, t1: 18.60 },
-    { t0: 18.60, t1: 21.18 },
-    { t0: 21.18, t1: 23.80 },
-    { t0: 23.80, t1: 26.46 }
+    { t0: 15.64, t1: 17.36 },
+    { t0: 17.36, t1: 18.65 },
+    { t0: 18.65, t1: 20.47 },
+    { t0: 20.47, t1: 21.33 }
   ];
 
-  var cCoord = $('cCoord');
+  var cCoord = $('cCoord'), cCut = $('cCut'), cProgFill = $('cProgFill'), cProgTicks = $('cProgTicks');
+  var C_SPAN = CUE.E - CUE.C;
+
+  (function buildProgTicks() {
+    if (!cProgTicks) return;
+    var b = TL.beats || [];
+    for (var i = 0; i < b.length; i++) {
+      if (b[i] <= CUE.C || b[i] >= CUE.E) continue;
+      var tk = document.createElement('i');
+      tk.style.left = r1(((b[i] - CUE.C) / C_SPAN) * 1000) / 10 + '%';
+      cProgTicks.appendChild(tk);
+    }
+  })();
+
   function sceneC(t) {
-    var ck2 = ease.outCubic(tw(t, CUE.C + 0.10, CUE.C + 0.52)) * (1 - tw(t, 26.10, 26.42));
+    var ck2 = ease.outCubic(tw(t, CUE.C + 0.05, CUE.C + 0.30));
     cCoord.style.opacity = r2(ck2);
+
+    /* motion graphics: the cut counter and the blue rail */
+    cProgFill.style.width = r1(c01((t - CUE.C) / C_SPAN) * 100) + '%';
+    var n = 1;
+    for (var bi = 0; bi < TL.beats.length; bi++) if (t >= TL.beats[bi]) n = bi + 1;
+    var ns = (n < 10 ? '0' : '') + n;
+    if (cCut.textContent !== ns) cCut.textContent = ns;
+
     for (var i = 0; i < 4; i++) {
       var el = chs[i], c = CH[i];
-      var on = t >= c.t0 && t <= c.t1 + 0.2;
+      var on = t >= c.t0 && t <= c.t1 + 0.16;
       el.style.display = on ? 'block' : 'none';
       if (!on) continue;
-      var a = ease.outCubic(tw(t, c.t0 + 0.16, c.t0 + 0.62));
-      var b = ease.inCubic(tw(t, c.t1 - 0.24, c.t1 + 0.06));
+      var a = ease.outCubic(tw(t, c.t0 + 0.04, c.t0 + 0.26));
+      var b = ease.inCubic(tw(t, c.t1 - 0.14, c.t1 + 0.06));
       el.style.opacity = r2(a * (1 - b));
-      el.style.transform = 'translate3d(0,' + r1((1 - a) * 22 - b * 14) + 'px,0)';
+      el.style.transform = 'translate3d(0,' + r1((1 - a) * 18 - b * 10) + 'px,0)';
       var hair = el.querySelector('.ch-hair');
-      hair.style.width = r1(96 * ease.inOutCubic(tw(t, c.t0 + 0.22, c.t0 + 0.72))) + 'px';
+      hair.style.width = r1(72 * ease.inOutCubic(tw(t, c.t0 + 0.06, c.t0 + 0.34))) + 'px';
       var nmEl = el.querySelector('.ch-name');
-      nmEl.style.opacity = r2(ease.outCubic(tw(t, c.t0 + 0.34, c.t0 + 0.78)));
-      nmEl.style.letterSpacing = r3(lerp(0.26, 0.14, ease.outCubic(tw(t, c.t0 + 0.34, c.t0 + 0.9)))) + 'em';
+      nmEl.style.opacity = r2(ease.outCubic(tw(t, c.t0 + 0.10, c.t0 + 0.34)));
+      nmEl.style.letterSpacing = r3(lerp(0.24, 0.14, ease.outCubic(tw(t, c.t0 + 0.10, c.t0 + 0.40)))) + 'em';
       var tech = el.querySelector('.ch-tech');
-      tech.style.opacity = r2(ease.outCubic(tw(t, c.t0 + 0.46, c.t0 + 0.9)));
+      tech.style.opacity = r2(ease.outCubic(tw(t, c.t0 + 0.16, c.t0 + 0.42)));
     }
   }
 
   /* ============================================================ SCENE D */
   var wTl = $('wTl'), wTr = $('wTr'), wCount = $('wCount'), wNum = $('wNum'), wRule = $('wRule');
   var wIdx = $('wIdx'), wIdxNum = $('wIdxNum');
-  var IDX = [34.06, 34.66, 35.24, 35.91, 36.51, 36.89];
+  var IDX = [23.25, 23.68, 24.11, 24.55];
 
   function sceneD(t) {
-    tagIn(wTl, t, 26.58, 26.94, 33.6, 33.9);
-    tagIn(wTr, t, 26.62, 26.98, 33.6, 33.9);
+    tagIn(wTl, t, 21.42, 21.76, 23.10, 23.40);
+    tagIn(wTr, t, 21.46, 21.80, 23.10, 23.40);
 
-    var ck = ease.outCubic(tw(t, 26.60, 26.96)) * (1 - ease.inCubic(tw(t, 33.62, 33.92)));
+    var ck = ease.outCubic(tw(t, 21.44, 21.78)) * (1 - ease.inCubic(tw(t, 23.10, 23.40)));
     wCount.style.opacity = r2(ck);
-    wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 26.6, 27.0))) * 18) + 'px,0)';
-    var count = Math.floor(clamp((t - 26.55) / 0.062, 0, 80));
+    wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 21.44, 21.84))) * 18) + 'px,0)';
+    var count = Math.floor(clamp((t - 21.40) / 0.019, 0, 80));
     var cs = ('00' + count).slice(-3);
     if (wNum.textContent !== cs) wNum.textContent = cs;
 
-    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 26.70, 27.30)) * (1 - tw(t, 33.62, 33.92))) + 'px';
+    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 21.54, 22.14)) * (1 - tw(t, 23.10, 23.40))) + 'px';
 
-    /* montage index */
-    var idxA = ease.outCubic(tw(t, 34.08, 34.30));
+    /* montage index — one tick per cross-cut */
+    var idxA = ease.outCubic(tw(t, 23.28, 23.50));
     wIdx.style.opacity = r2(idxA);
     var ci = 0;
     for (var i = 0; i < IDX.length; i++) if (t >= IDX[i]) ci = i;
@@ -642,47 +724,47 @@
   var endW1 = $('endW1'), endKicker = $('endKicker'), endSig = $('endSig'), endLight = $('endLight');
 
   function sceneE(t) {
-    /* the word arrives like a title card: clip left→right, out of blur */
-    var wk = ease.outQuint(tw(t, 38.02, 39.16));
-    var wb = 1 - ease.outCubic(tw(t, 38.02, 38.78));
+    /* 25.00 → 30.00 : the award-film lockup, arrived fast, held still */
+    var wk = ease.outQuint(tw(t, 25.26, 26.16));
+    var wb = 1 - ease.outCubic(tw(t, 25.26, 25.86));
     endW1.style.clipPath = 'inset(-14% ' + r1((1 - wk) * 100) + '% -14% 0)';
-    endW1.style.opacity = r2(c01(tw(t, 38.00, 38.16)));
+    endW1.style.opacity = r2(c01(tw(t, 25.24, 25.40)));
     endW1.style.filter = wb > 0.01 ? 'blur(' + r1(wb * 16) + 'px)' : 'none';
-    endW1.style.transform = 'scale(' + r3(1 + 0.18 * (1 - ease.outCubic(tw(t, 38.02, 39.5)))) + ')';
+    endW1.style.transform = 'scale(' + r3(1 + 0.16 * (1 - ease.outCubic(tw(t, 25.26, 26.6)))) + ')';
 
     /* logo clips up from its own baseline */
-    var lk = ease.outQuint(tw(t, 37.74, 38.50));
-    endLogo.style.opacity = r2(c01(tw(t, 37.72, 38.10)));
+    var lk = ease.outQuint(tw(t, 25.04, 25.66));
+    endLogo.style.opacity = r2(c01(tw(t, 25.02, 25.32)));
     endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 14) + 'px,0)';
     endLogo.style.clipPath = 'inset(' + r1((1 - lk) * 100) + '% 0 0 0)';
 
     /* warm hairline opens under the word */
-    endRule.style.width = r1(430 * ease.inOutCubic(tw(t, 38.86, 39.56))) + 'px';
-    endRule.style.opacity = r2(1 - tw(t, 43.0, 43.8));
+    endRule.style.width = r1(430 * ease.inOutCubic(tw(t, 25.94, 26.52))) + 'px';
+    endRule.style.opacity = r2(1 - tw(t, 28.4, 29.1));
 
-    var kk = ease.outCubic(tw(t, 39.24, 39.76));
-    endKicker.style.opacity = r2(kk * (1 - tw(t, 43.0, 43.7)));
-    endKicker.style.letterSpacing = r3(lerp(0.60, 0.46, ease.outCubic(tw(t, 39.24, 40.0)))) + 'em';
+    var kk = ease.outCubic(tw(t, 26.24, 26.70));
+    endKicker.style.opacity = r2(kk * (1 - tw(t, 28.4, 29.0)));
+    endKicker.style.letterSpacing = r3(lerp(0.60, 0.46, ease.outCubic(tw(t, 26.24, 26.9)))) + 'em';
 
-    var sg = ease.outCubic(tw(t, 39.90, 40.46));
-    endSig.style.opacity = r2(sg * (1 - tw(t, 42.9, 43.5)));
+    var sg = ease.outCubic(tw(t, 26.74, 27.22));
+    endSig.style.opacity = r2(sg * (1 - tw(t, 28.3, 28.9)));
 
     /* gold light passes across the blue, twice */
     var lp = 0, lx = -40;
-    if (t > 39.40 && t < 42.10) { var u = (t - 39.40) / 2.70; lp = Math.sin(u * Math.PI); lx = lerp(-38, 38, u); }
-    else if (t > 42.30 && t < 44.40) { var v = (t - 42.30) / 2.10; lp = Math.sin(v * Math.PI) * 0.75; lx = lerp(-38, 38, v); }
+    if (t > 26.20 && t < 27.90) { var u = (t - 26.20) / 1.70; lp = Math.sin(u * Math.PI); lx = lerp(-38, 38, u); }
+    else if (t > 28.00 && t < 29.20) { var v = (t - 28.00) / 1.20; lp = Math.sin(v * Math.PI) * 0.7; lx = lerp(-38, 38, v); }
     endLight.style.opacity = r2(lp * 0.9);
     endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
 
     /* the dark halo goes before the dissolve, so the word never reads as a shadow */
-    endW1.style.textShadow = t > 42.9
+    endW1.style.textShadow = t > 28.5
       ? '0 0 0 rgba(0,0,0,0)'
       : '0 0 58px rgba(245,214,138,.34), 0 12px 34px rgba(0,73,128,.55)';
 
-    /* the lockup keeps pushing in, then dissolves by 45s */
-    var s = 1 + 0.052 * ease.inOutSine(tw(t, 39.40, 44.70));
+    /* the lockup keeps pushing in, then dissolves by 30s */
+    var s = 1 + 0.040 * ease.inOutSine(tw(t, 26.10, 29.60));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
-    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 43.60, 44.90)))));
+    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 28.86, 29.90)))));
   }
 
   /* ======================================================== TRANSITIONS */
@@ -691,27 +773,31 @@
 
   var FLASHES = [
     { t: 10.69, a: 1.00, k: 0.070 },
-    { t: 11.62, a: 0.24, k: 0.055 },
-    { t: 13.38, a: 0.20, k: 0.050 },
-    { t: 14.38, a: 0.20, k: 0.050 },
-    { t: 15.64, a: 0.26, k: 0.060 },
-    { t: 18.60, a: 0.18, k: 0.050 },
-    { t: 21.18, a: 0.18, k: 0.050 },
-    { t: 23.80, a: 0.18, k: 0.050 },
-    { t: 26.46, a: 0.36, k: 0.065 },
-    { t: 31.48, a: 0.16, k: 0.050 },
-    { t: 34.06, a: 0.20, k: 0.045 },
-    { t: 34.66, a: 0.12, k: 0.040 },
-    { t: 35.24, a: 0.12, k: 0.040 },
-    { t: 35.91, a: 0.12, k: 0.040 },
-    { t: 36.51, a: 0.12, k: 0.040 },
-    { t: 36.89, a: 0.16, k: 0.045 },
-    { t: 37.41, a: 0.50, k: 0.070 }
+    { t: 11.60, a: 0.12, k: 0.040 },
+    { t: 12.50, a: 0.12, k: 0.045 },
+    { t: 13.34, a: 0.22, k: 0.045 },
+    { t: 13.82, a: 0.16, k: 0.045 },
+    { t: 14.30, a: 0.18, k: 0.045 },
+    { t: 15.00, a: 0.16, k: 0.040 },
+    { t: 15.64, a: 0.52, k: 0.042 },
+    { t: 16.07, a: 0.12, k: 0.035 },
+    { t: 16.93, a: 0.12, k: 0.035 },
+    { t: 18.22, a: 0.14, k: 0.035 },
+    { t: 19.52, a: 0.12, k: 0.035 },
+    { t: 20.90, a: 0.12, k: 0.035 },
+    { t: 21.33, a: 0.34, k: 0.060 },
+    { t: 23.25, a: 0.16, k: 0.045 },
+    { t: 23.68, a: 0.14, k: 0.040 },
+    { t: 24.11, a: 0.16, k: 0.040 },
+    { t: 24.55, a: 0.24, k: 0.045 },
+    { t: 25.00, a: 0.62, k: 0.070 }
   ];
 
   function flashValue(t) {
     var v = 0;
     if (t >= 10.40 && t < CUE.B) v = 0.55 * Math.pow(tw(t, 10.40, CUE.B), 2.4);
+    /* a bloom that grows into the tone flip */
+    if (t >= 15.26 && t < CUE.C) v = Math.max(v, 0.34 * Math.pow(tw(t, 15.26, CUE.C), 2.2));
     for (var i = 0; i < FLASHES.length; i++) {
       var f = FLASHES[i];
       if (t >= f.t && t < f.t + 0.45) {
@@ -726,12 +812,16 @@
     var vis = false;
     for (var i = 0; i < TL.curtains.length; i++) {
       var c = TL.curtains[i];
-      var u = t - (c - 0.14);
-      if (u < 0 || u > 0.56) continue;
+      var num = (typeof c === 'number');
+      var ct = num ? c : c.t;
+      var tin = num ? 0.14 : (c['in'] || 0.14);
+      var tout = num ? 0.42 : (c.out || 0.42);
+      var u = t - ct;                        /* u = 0 : fully closed */
+      if (u < -tin || u > tout) continue;
       vis = true;
       var x;
-      if (u < 0.14) x = lerp(-101, 0, ease.inOutCubic(u / 0.14));
-      else x = lerp(0, 101, ease.inOutCubic(c01((u - 0.14) / 0.42)));
+      if (u < 0) x = lerp(-101, 0, ease.inOutCubic((u + tin) / tin));
+      else x = lerp(0, 101, ease.inOutCubic(c01(u / tout)));
       curtain.style.transform = 'translate3d(' + r2(x) + '%,0,0)';
       break;
     }
@@ -770,9 +860,17 @@
     scan.style.transform = 'translate3d(0,' + r1(((t * 190) % 1600) - 300) + 'px,0)';
     var fl = 0.012 + 0.020 * hash(f * 1.7) + 0.006 * Math.sin(t * 31.0);
     flicker.style.opacity = r3(fl);
-    /* gate weave */
+    /* gate weave + frame-skip kicks on the hard cuts */
     var wx = (hash(f * 3.1) - 0.5) * 1.1;
     var wy = (hash(f * 5.3) - 0.5) * 1.1;
+    for (var ki = 0; ki < TL.kicks.length; ki++) {
+      var kd = t - TL.kicks[ki];
+      if (kd >= 0 && kd < 0.075) {
+        var ka = 1 - kd / 0.075;
+        wx += (ki % 2 ? 1 : -1) * 8 * ka;
+        wy += (ki % 3 === 0 ? 1 : -1) * 5 * ka;
+      }
+    }
     setS(planesBox, 'transform', 'translate3d(' + r2(wx) + 'px,' + r2(wy) + 'px,0)');
   }
 
@@ -810,18 +908,18 @@
 
     renderOptics(t);
     flashEl.style.opacity = flashValue(t).toFixed(3);
-    fadeEl.style.opacity = r2(ease.inOutSine(tw(t, 43.25, 44.80)));
+    fadeEl.style.opacity = r2(ease.inOutSine(tw(t, 29.02, 29.94)));
     applyAudioFade(t);
 
     syncPlanes(playing);
     drawHUD(t);
   }
 
-  /* audio fade 43.0 → 45.0 */
+  /* audio: the record is let go under the lockup, 27.6 → 30.0 */
   function applyAudioFade(t) {
     if (!audio) return;
     var v = 1;
-    if (t > 43.0) v = clamp(1 - (t - 43.0) / 1.85, 0, 1);
+    if (t > 27.6) v = clamp(1 - Math.pow((t - 27.6) / 2.35, 1.5), 0, 1);
     v *= masterGain;
     if (Math.abs(audio.volume - v) > 0.002) audio.volume = v;
   }
@@ -936,8 +1034,8 @@
       mk.style.left = (m.t / DUR * 100) + '%';
       marksBox.appendChild(mk);
     }
-    for (var s = 0; s <= 45; s += 5) {
-      if (s === 0 || s === 45) continue;
+    for (var s = 0; s <= Math.round(DUR); s += 5) {
+      if (s === 0 || s === Math.round(DUR)) continue;
       var tick = document.createElement('i');
       tick.className = 'mk';
       tick.style.left = (s / DUR * 100) + '%';
@@ -1016,7 +1114,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'CCC_STORM_II_Opening_v2.' + ((recorder.mimeType || '').indexOf('mp4') >= 0 ? 'mp4' : 'webm');
+        a.download = 'CCC_STORM_II_Opening_v3.' + ((recorder.mimeType || '').indexOf('mp4') >= 0 ? 'mp4' : 'webm');
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
         toast('녹화가 저장되었습니다: ' + a.download + ' (' + Math.round(blob.size / 1048576) + ' MB)', 7000);
