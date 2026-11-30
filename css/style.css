@@ -320,6 +320,8 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   content:'';position:absolute;left:0;bottom:0;width:1920px;height:260px;pointer-events:none;
   background:linear-gradient(0deg,rgba(4,5,6,.80) 0%,rgba(4,5,6,0) 100%);
 }
+#sc-wall > *{position:absolute;z-index:2}
+#sc-drop > *{z-index:2}
 .w-lab{position:absolute;display:flex;gap:14px;align-items:center}
 .w-tl{left:96px;top:64px}
 .w-tr{right:96px;top:64px}
