@@ -246,7 +246,8 @@
   var h3typo = $('h3typo'), h3fix = $('h3fix');
   var nm = [$('nm1'), $('nm2'), $('nm3'), $('nm4')];
   var nmSub = nm.map(function (el) { return el ? el.querySelector('.lock-sub') : null; });
-  var nmChars = nm.map(function (el) {
+  var nmChars = nm.map(function (el, i) {
+    if (i === 2) return null;            /* the typewriter owns its own letters */
     var n = el ? el.querySelector('.lock-name') : null;
     return n ? splitLetters(n) : null;
   });
@@ -301,7 +302,6 @@
      throws an afterimage, then pushes in and dissolves.
      ----------------------------------------------------------------- */
   function dramaChars(chars, el, ghost, scr, t, s, o) {
-    if (!chars || !chars.length) return 0;
     var u = t - s;
     if (u < 0) return 0;
     var g = Math.exp(-u / 0.10) * 0.9 + (u > 0.16 ? Math.exp(-(u - 0.16) / 0.06) * 0.45 : 0);
@@ -323,7 +323,7 @@
     }
 
     /* per-letter glitch */
-    for (var i = 0; i < chars.length; i++) {
+    if (chars) for (var i = 0; i < chars.length; i++) {
       var d = (hash(i * 3.7 + Math.floor(t * 30)) - 0.5) * 26 * g;
       var dy = (hash(i * 7.1 + Math.floor(t * 24)) - 0.5) * 7 * g;
       setS(chars[i], 'transform', 'translate3d(' + r1(d) + 'px,' + r1(dy) + 'px,0)');
@@ -452,7 +452,7 @@
     sceneAType(t);
     nameA(nm[2], null, nmSub[2], t, { inT: 5.52, dist: 46, subT: 5.92, strike: 8.96, typed: true });
 
-    var d3 = dramaChars(nmChars[2], nm[2], nmGhost[2], nmScr[2], t, 8.96, { outDur: 0.58 });
+    var d3 = dramaChars(typeChars, nm[2], nmGhost[2], nmScr[2], t, 8.96, { outDur: 0.58 });
     /* the caret + underline belong to the typewriter, not the drama */
     tunder3.style.transform = 'scaleX(' + r3(ease.outCubic(tw(t, 7.10, 7.32)) * (1 - tw(t, 8.16, 8.30))) + ')';
     var nk = ease.outCubic(tw(t, 7.26, 7.62));
