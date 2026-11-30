@@ -322,6 +322,10 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 #sc-wall > *{position:absolute;z-index:2}
 #sc-drop > *{z-index:2}
+#sc-drop::before{
+  content:'';position:absolute;left:0;top:0;width:1920px;height:180px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,5,6,.62) 0%,rgba(4,5,6,0) 100%);
+}
 .w-lab{position:absolute;display:flex;gap:14px;align-items:center}
 .w-tl{left:96px;top:64px}
 .w-tr{right:96px;top:64px}
