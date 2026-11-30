@@ -11,69 +11,67 @@
 <div id="viewport">
   <div id="stage">
 
-    <!-- ============ MATERIAL OVERLAYS ============ -->
-    <div class="grain"></div>
+    <!-- ============ VIDEO PLANES (built by js/main.js) ============ -->
+    <div id="planes"></div>
+
+    <!-- ============ MATERIAL / OPTICAL ============ -->
     <div class="vignette"></div>
+    <div class="grain" id="grain"></div>
+    <div class="scan" id="scan"></div>
+    <div class="flicker" id="flicker"></div>
 
     <!-- ============ A. NAMING HISTORY 0.00 – 10.69 ============ -->
     <section class="scene" id="sc-name">
+      <div class="veilA"></div>
+
       <div class="push" id="pushA">
 
         <div class="hist">
-          <div class="hist-head">
-            <div class="eyebrow" id="histEyebrow">NAMING HISTORY</div>
-            <div class="hair" id="histHair"></div>
-            <div class="period" id="histPeriod">2025.06 — 2025.09</div>
-          </div>
-          <ol class="hist-list">
-            <li id="h1">
-              <span class="idx">01</span>
-              <span class="nm">COLUMBIA EVERYDAY CREW<span class="bar"></span></span>
-              <span class="dt">2025.06.02</span>
-            </li>
-            <li id="h2">
-              <span class="idx">02</span>
-              <span class="nm">COLUMBIA NEXT GEN<span class="bar"></span></span>
-              <span class="dt">2025.07.14</span>
-            </li>
-            <li id="h3">
-              <span class="idx">03</span>
-              <span class="nm">COLUMBIA NEXT <span class="typo" id="h3typo">EXPOLOR</span><span class="fix" id="h3fix">EXPLORER</span><span class="bar"></span></span>
-              <span class="dt">2025.09.02</span>
-            </li>
-            <li id="h4">
-              <span class="idx">04</span>
-              <span class="nm">COLUMBIA CREATOR CREW<span class="bar"></span></span>
-              <span class="dt">ADOPTED</span>
-            </li>
-          </ol>
+          <div class="eyebrow" id="histEyebrow">NAMING HISTORY</div>
+          <div class="hair" id="histHair"></div>
+          <div class="period" id="histPeriod">2025.06 — 2025.09 &nbsp;/&nbsp; INTERNAL DRAFTS</div>
         </div>
 
+        <ol class="hist-list" id="histList">
+          <li id="h1"><span class="idx">01</span><span class="nm">COLUMBIA EVERYDAY CREW</span><span class="dt">2025.06.02</span></li>
+          <li id="h2"><span class="idx">02</span><span class="nm">COLUMBIA NEXT GEN</span><span class="dt">2025.07.14</span></li>
+          <li id="h3"><span class="idx">03</span><span class="nm">COLUMBIA NEXT <em class="typo" id="h3typo">EXPOLOR</em><em class="fix" id="h3fix">EXPLORER</em></span><span class="dt">2025.09.02</span></li>
+          <li id="h4"><span class="idx">04</span><span class="nm">COLUMBIA CREATOR CREW</span><span class="dt">ADOPTED</span></li>
+        </ol>
+
         <div class="slot">
+
           <div class="lockup" id="nm1">
-            <div class="lock-name" data-letters="1">COLUMBIA EVERYDAY CREW</div>
+            <div class="lock-name">COLUMBIA EVERYDAY CREW</div>
             <div class="lock-sub">2025.06.02 &nbsp;/&nbsp; INTERNAL DRAFT</div>
-            <span class="strike"></span>
+            <i class="strike"></i>
+            <div class="ghost" aria-hidden="true">COLUMBIA EVERYDAY CREW</div>
+            <div class="scr"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
 
           <div class="lockup" id="nm2">
-            <div class="lock-name" data-letters="1">COLUMBIA NEXT GEN</div>
+            <div class="lock-name">COLUMBIA NEXT GEN</div>
             <div class="lock-sub">2025.07.14 &nbsp;/&nbsp; WORKING TITLE</div>
-            <span class="strike"></span>
+            <i class="strike"></i>
+            <div class="ghost" aria-hidden="true">COLUMBIA NEXT GEN</div>
+            <div class="scr"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
 
           <div class="lockup" id="nm3">
             <div class="lock-name type" id="type3"><span id="typeChars"></span><span class="caret" id="caret3"></span></div>
             <div class="lock-sub">2025.09.02 &nbsp;/&nbsp; TYPO IN BRIEF</div>
+            <i class="strike"></i>
             <span class="tunderline" id="tunderline3"></span>
-            <span class="strike"></span>
-            <span class="note-arrow" id="note3">FIX &rarr; EXPLORER</span>
+            <span class="note-arrow" id="note3">FIX&nbsp;&nbsp;&rarr;&nbsp;&nbsp;EXPLORER</span>
+            <div class="ghost" aria-hidden="true" id="gh3">COLUMBIA NEXT EXPLORER</div>
+            <div class="scr"><i></i><i></i><i></i><i></i><i></i><i></i></div>
           </div>
 
           <div class="lockup final" id="nm4">
-            <div class="lock-name" data-letters="1">COLUMBIA CREATOR CREW</div>
-            <div class="lock-sub">ADOPTED NAME &nbsp;/&nbsp; ONE CREW</div>
+            <div class="lock-name">COLUMBIA CREATOR CREW</div>
+            <div class="lock-sub">ADOPTED &nbsp;/&nbsp; SEASON 02</div>
           </div>
+
         </div>
 
       </div>
@@ -81,120 +79,98 @@
 
     <!-- ============ B. DROP 10.69 – 15.64 ============ -->
     <section class="scene" id="sc-drop">
-      <div class="drop-blue" id="dropBlue"></div>
+      <div class="b-tag b-tl" id="bTagL"><span class="eyebrow">SEASON 02</span></div>
+      <div class="b-tag b-tr" id="bTagR"><span class="eyebrow dim" id="bTC">TC 00:00:10:16</span></div>
 
-      <!-- B1 -->
-      <div class="b1" id="b1">
-        <div class="b1-word" data-letters="1" id="b1word">CREATOR</div>
-        <div class="b1-rule" id="b1rule"></div>
-        <div class="b1-meta" id="b1meta">001 / FIELD</div>
-      </div>
+      <div class="b-word" id="bWord">CREATOR</div>
+      <div class="b-cap" id="bCap">19 CREATORS &nbsp;·&nbsp; 80 REELS</div>
+      <div class="b-rule" id="bRule"></div>
 
-      <!-- B2 -->
-      <div class="b2" id="b2">
-        <div class="b2-frame" id="b2frame">
-          <video class="clip" id="vB2" src="assets/video/hook.mp4" poster="" muted playsinline preload="auto"></video>
-        </div>
-        <div class="b2-panel" id="b2panel">
-          <div class="eyebrow b2-eye" id="b2eye">THE BRIEF</div>
-          <div class="b2-word" id="b2word">CREW</div>
-          <div class="b2-list">
-            <div class="b2-item" id="b2i1"><em>19</em> CREATORS</div>
-            <div class="b2-item" id="b2i2"><em>80</em> REELS</div>
-            <div class="b2-item" id="b2i3"><em>1</em> CREW</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- B3 : four vertical reels / contact sheet -->
-      <div class="b3" id="b3">
-        <div class="b3-head">
-          <span class="b3-k" id="b3k">CREATOR</span>
-          <span class="b3-meta" id="b3meta">04 OF 24 &nbsp;/&nbsp; FIELD CUTS</span>
-        </div>
-        <div class="b3-row">
-          <div class="tilewrap"><div class="tile" id="t1"><video class="clip" id="vT1" src="assets/video/shots/shot_05.mp4" poster="assets/video/shots/shot_05.jpg" muted playsinline preload="auto"></video></div></div>
-          <div class="tilewrap"><div class="tile" id="t2"><video class="clip" id="vT2" src="assets/video/shots/shot_06.mp4" poster="assets/video/shots/shot_06.jpg" muted playsinline preload="auto"></video></div></div>
-          <div class="tilewrap"><div class="tile" id="t3"><video class="clip" id="vT3" src="assets/video/shots/shot_16.mp4" poster="assets/video/shots/shot_16.jpg" muted playsinline preload="auto"></video></div></div>
-          <div class="tilewrap"><div class="tile" id="t4"><video class="clip" id="vT4" src="assets/video/shots/shot_12.mp4" poster="assets/video/shots/shot_12.jpg" muted playsinline preload="auto"></video></div></div>
-        </div>
-        <div class="b3-foot">
-          <span class="b3-l" id="b3l">CREW</span>
-          <span class="b3-r" id="b3r">19 PEOPLE &nbsp;·&nbsp; 80 REELS</span>
-        </div>
-      </div>
-
-      <!-- B4 -->
-      <div class="b4" id="b4">
-        <div class="b4-line" id="b4l1" data-letters="1">CREATOR</div>
-        <div class="b4-line" id="b4l2" data-letters="1">CREW</div>
-        <div class="b4-foot" id="b4foot">2026 SEASON FINALE</div>
-      </div>
+      <div class="b-tag b-bl" id="bTagBL"><span class="eyebrow dim" id="bMeta">STORM II / 24 CUTS</span></div>
+      <div class="b-tag b-br" id="bTagBR"><span class="eyebrow dim">FIELD</span></div>
     </section>
 
-    <!-- ============ C. EDITORIAL 15.64 – 26.46 ============ -->
+    <!-- ============ C. FIELD CHAPTERS 15.64 – 26.46 ============ -->
     <section class="scene" id="sc-edit">
-      <div class="edit-bg" id="editBg"></div>
 
-      <div class="frame" id="p1"><video class="clip" id="vP1" muted playsinline loop preload="auto"></video></div>
-      <div class="frame" id="p2"><video class="clip" id="vP2" muted playsinline loop preload="auto"></video></div>
-      <div class="frame" id="p3"><video class="clip" id="vP3" muted playsinline loop preload="auto"></video></div>
-
-      <div class="eblock" id="eblock">
-        <div class="eb-eye" id="ebEye">MISSION 01 — INDIVIDUAL</div>
-        <div class="eb-head" id="ebHead">19 CREATORS</div>
-        <div class="eb-body" id="ebBody">Every clip shot by the crew, from the field.</div>
-        <div class="eb-idx" id="ebIdx">01 / 04</div>
+      <div class="ch" id="ch1">
+        <div class="ch-idx">01</div>
+        <div class="ch-hair"></div>
+        <div class="ch-name">THE FIELD</div>
+        <div class="ch-tech">TC 00:00:15:16 &nbsp;·&nbsp; 24 CUTS</div>
       </div>
+
+      <div class="ch" id="ch2">
+        <div class="ch-idx">02</div>
+        <div class="ch-hair"></div>
+        <div class="ch-name">DAYLIGHT</div>
+        <div class="ch-tech">19 CREATORS &nbsp;·&nbsp; 4 TEAMS</div>
+      </div>
+
+      <div class="ch" id="ch3">
+        <div class="ch-idx">03</div>
+        <div class="ch-hair"></div>
+        <div class="ch-name">IN MOTION</div>
+        <div class="ch-tech">80 REELS &nbsp;·&nbsp; NO SET</div>
+      </div>
+
+      <div class="ch" id="ch4">
+        <div class="ch-idx">04</div>
+        <div class="ch-hair"></div>
+        <div class="ch-name">ON CAMERA</div>
+        <div class="ch-tech">SHOT BY THE CREW</div>
+      </div>
+
     </section>
 
-    <!-- ============ D. 80 REELS WALL 26.46 – 37.41 ============ -->
+    <!-- ============ D. WALL 26.46 – 37.41 ============ -->
     <section class="scene" id="sc-wall">
-      <div class="wall-wrap" id="wallWrap">
-        <video class="clip wall" id="vWall" src="assets/video/wall.mp4" muted playsinline loop preload="auto"></video>
-      </div>
-      <div class="wall-lbl wall-tl" id="wallTl">SEASON 02</div>
-      <div class="wall-lbl wall-tr" id="wallTr">80 FILMS / ONE WALL</div>
+      <div class="w-lab w-tl" id="wTl"><span class="eyebrow">SEASON 02</span></div>
+      <div class="w-lab w-tr" id="wTr"><span class="eyebrow dim">80 FILMS / 24 CUTS</span></div>
 
-      <div class="wall-strip" id="wallStrip">
-        <span class="ws-l" id="wsL">80 REELS</span>
-        <span class="ws-num" id="wsNum">000</span>
-        <span class="ws-r" id="wsR">CREATOR CREW / 2026</span>
+      <div class="w-count" id="wCount">
+        <b id="wNum">000</b>
+        <span class="eyebrow dim">REELS LOGGED</span>
       </div>
 
-      <div class="cut" id="scCut">
-        <div class="cut-tile cut-l"><video class="clip" id="vC1" muted playsinline preload="auto"></video></div>
-        <div class="cut-tile cut-r"><video class="clip" id="vC2" muted playsinline preload="auto"></video></div>
-        <div class="cut-mid">
-          <span class="cut-idx" id="cutIdx">01</span>
-          <span class="cut-word" id="cutWord">19</span>
-          <span class="cut-cap" id="cutCap">CREATORS</span>
-        </div>
+      <div class="w-rule" id="wRule"></div>
+
+      <!-- crop marks framing the inset wall -->
+      <div class="cropframe" id="cropFrame">
+        <i class="c-tl"></i><i class="c-tr"></i><i class="c-bl"></i><i class="c-br"></i>
+      </div>
+
+      <div class="w-idx" id="wIdx">
+        <b id="wIdxNum">01</b><span class="dim">/ 06</span>
       </div>
     </section>
 
-    <!-- ============ E. CLIMAX / END 37.41 – 45.00 ============ -->
+    <!-- ============ E. END 37.41 – 45.00 ============ -->
     <section class="scene" id="sc-end">
-      <div class="end-blue" id="endBlue"></div>
-      <div class="end-stack" id="endStack">
+      <div class="end-inner" id="endStack">
         <img class="end-logo" id="endLogo" src="assets/img/columbia-logo.png" alt="Columbia Sportswear Company">
         <div class="end-rule" id="endRule"></div>
-        <div class="end-words">
-          <div class="end-w" id="endW1" data-letters="1">CREATOR</div>
-          <div class="end-w" id="endW2" data-letters="1">CREW</div>
-        </div>
+        <div class="end-w" id="endW1">CREATOR</div>
+        <div class="end-w" id="endW2">CREW</div>
         <div class="end-foot" id="endFoot">2026 SEASON FINALE</div>
       </div>
-      <div class="end-sig" id="endSig">SEOUL &nbsp;·&nbsp; COLUMBIA SPORTSWEAR</div>
+      <div class="end-sig" id="endSig">SEOUL &nbsp;·&nbsp; COLUMBIA SPORTSWEAR COMPANY</div>
     </section>
 
-    <!-- ============ TRANSITIONS ============ -->
-    <div class="wipe" id="wipe">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <!-- ============ ANAMORPHIC GATE (opens 0.00 – 2.1s) ============ -->
+    <div class="gate" id="gate">
+      <i class="g-t"></i><i class="g-b"></i><i class="g-l"></i><i class="g-r"></i>
+      <span class="g-flare" id="gateFlare"></span>
+      <span class="g-edge g-edge-t" id="gateEdgeT"></span>
+      <span class="g-edge g-edge-b" id="gateEdgeB"></span>
     </div>
+
+    <!-- ============ GRAPHIC DEVICES ============ -->
+    <div class="sweep" id="sweep"><i class="sw-core"></i><i class="sw-trail"></i></div>
+    <div class="curtain" id="curtain"></div>
     <div class="flash" id="flash"></div>
     <div class="fadeout" id="fadeout"></div>
-    <div class="preload-note" id="preloadNote">LOADING ASSETS</div>
+    <div class="preload-note" id="preloadNote">LOADING FILM</div>
   </div>
 </div>
 
@@ -228,7 +204,7 @@
   <div class="start-in">
     <div class="start-kicker">COLUMBIA CREATOR CREW</div>
     <h1 class="start-title">STORM II</h1>
-    <div class="start-meta">45 SECONDS &nbsp;·&nbsp; 1920 × 1080 &nbsp;·&nbsp; 60 FPS</div>
+    <div class="start-meta">45 SECONDS &nbsp;·&nbsp; 24 CUTS &nbsp;·&nbsp; 1920 × 1080</div>
     <button class="start-btn" id="btnStart">PLAY WITH SOUND</button>
     <div class="start-note">Space 재생/정지 · 방향키 이동 · 1–4 씬 점프 · F 전체화면</div>
   </div>
