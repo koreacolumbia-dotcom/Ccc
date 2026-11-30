@@ -3,7 +3,7 @@
    Beats were measured from the actual STORM II audio (spectral-flux
    onsets on storm-ii.mp3), so every cut lands on the record.
 
-   v5.2 rhythm map
+   v6 rhythm map
      0.00 – 10.69   naming history — type only, no footage
      10.69 – 15.64  the name is set — five centred kinetic-type beats
                     10.69  poster lockup, centred
@@ -14,8 +14,13 @@
                     15.58  blue curtain → first frame of live footage
      15.64 – 21.33  tone flip — seven calm 2/3-up split screens, 0.86s
      21.33 – 23.00  crew climax — four hits on the onsets, 0.22–0.51s
-     23.00 – 25.00  THE WALL — 80 reels explode full bleed, 2.00s zoom-out
-     25.00 – 30.00  the wall is held under the end lockup, no dissolve
+     23.00 – 25.00  the montage accelerates — 3-up / duo / full, to 0.22s
+     25.00 – 30.00  THE 80-REEL WALL — first and only appearance, on the
+                    end card: 1.2s pull-out (1.52 → 1.06), then it is
+                    held under the title with no dissolve
+
+   v6 rule : `wall` has exactly one cut, and it opens at 25.00. Nothing
+   between 0.00 and 25.00 may touch it — that window is type + crew reels.
    ===================================================================== */
 var GRADE = 'saturate(.90) contrast(1.05) brightness(.97)';
 
@@ -26,16 +31,15 @@ window.TL = {
   cue: {
     A: 0.00,      // naming history
     B: 10.69,     // beat drop — the name lands
-    C: 15.64,     // tone flip — first live footage
-    D: 21.33,     // 80 reels wall
-    E: 25.00,     // climax / logo lockup over the wall
+    C: 15.64,     // tone flip — first live footage, crew montage
+    D: 25.00,     // the 80-reel wall + end lockup (nothing of it before)
     end: 30.00
   },
 
   markers: [
     { t: 10.69, label: 'DROP', hint: '10.69s' },
     { t: 15.64, label: 'TURN', hint: '15.64s' },
-    { t: 21.33, label: 'WALL', hint: '21.33s' },
+    { t: 21.33, label: 'CLIMAX', hint: '21.33s' },
     { t: 25.00, label: 'END', hint: '25.00s' }
   ],
 
@@ -59,7 +63,8 @@ window.TL = {
   /* every cut start inside the montage — drives the on-screen cut counter */
   beats: [
     15.64, 16.50, 17.36, 18.22, 19.09, 19.95, 20.90, 21.33,
-    21.61, 21.99, 22.50, 23.00, 25.00
+    21.61, 21.99, 22.50, 23.00, 23.36, 23.68, 23.96, 24.26,
+    24.54, 24.78
   ],
 
   /* frame-skip kicks: a 2-frame jump of the whole plate stack */
@@ -124,12 +129,47 @@ window.TL = {
     { t0: 21.99, t1: 22.50, shot: 37, r: [0, 0, 1920, 1080], rate: 1.00, off: .30, push: [1.10, 1.02], fi: 0, fo: 0, z: 13, grade: GRADE },
     { t0: 22.50, t1: 23.00, shot: 28, r: [0, 0, 1920, 1080], rate: .96, off: .40, push: [1.18, 1.04], fi: 0, fo: 0, z: 13, grade: GRADE },
 
-    /* --- E. THE WALL : 23.00, the biggest hit of the piece.
-       2.00s of hard zoom-out, and it never leaves the frame again --- */
-    { t0: 23.00, t1: 25.00, shot: 'wall', off: .80, r: [0, 0, 1920, 1080], rate: .92, push: [1.46, 1.03], fi: 0, fo: 0, z: 12 },
+    /* --- D3. v6 : the montage keeps cutting, right up to 25.00.
+       No wall here — individual crew reels only, each cut shorter than
+       the last, so the wall can be the one new thing at the end card.
+       --------------------------------------------------------------- */
 
-    /* --- F. the end : the same wall, held under the lockup ---------- */
-    { t0: 25.00, t1: 30.00, shot: 'wall', off: 2.64, r: [0, 0, 1920, 1080], rate: .55, push: [1.03, 1.12], fi: 0, fo: 0, z: 2, grade: 'saturate(.45) contrast(1.06) brightness(.92)' }
+    /* 23.00  three-up -------------------------------------------- */
+    { t0: 23.00, t1: 23.36, shot: 2, r: [0, 0, 640, 1080], rate: 1.00, off: .10, push: [1.10, 1.02], fi: 0, fo: 0, z: 15, seam: [640], grade: GRADE },
+    { t0: 23.00, t1: 23.36, shot: 6, r: [640, 0, 640, 1080], rate: 1.00, off: .16, push: [1.02, 1.10], fi: 0, fo: 0, z: 15, seam: [1280], grade: GRADE },
+    { t0: 23.00, t1: 23.36, shot: 23, r: [1280, 0, 640, 1080], rate: 1.00, off: .06, push: [1.10, 1.02], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 23.36  two-up ------------------------------------------------ */
+    { t0: 23.36, t1: 23.68, shot: 3, r: [0, 0, 960, 1080], rate: 1.00, off: .10, push: [1.14, 1.06], fi: 0, fo: 0, z: 15, seam: [960], grade: GRADE },
+    { t0: 23.36, t1: 23.68, shot: 41, r: [960, 0, 960, 1080], rate: 1.00, off: .18, push: [1.06, 1.14], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 23.68  full bleed ------------------------------------------ */
+    { t0: 23.68, t1: 23.96, shot: 15, r: [0, 0, 1920, 1080], rate: 1.00, off: .04, push: [1.08, 1.18], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 23.96  three-up -------------------------------------------- */
+    { t0: 23.96, t1: 24.26, shot: 7, r: [0, 0, 640, 1080], rate: 1.00, off: .06, push: [1.10, 1.02], fi: 0, fo: 0, z: 15, seam: [640], grade: GRADE },
+    { t0: 23.96, t1: 24.26, shot: 5, r: [640, 0, 640, 1080], rate: 1.00, off: .12, push: [1.02, 1.10], fi: 0, fo: 0, z: 15, seam: [1280], grade: GRADE },
+    { t0: 23.96, t1: 24.26, shot: 1, r: [1280, 0, 640, 1080], rate: 1.00, off: .22, push: [1.10, 1.02], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 24.26  two-up ------------------------------------------------ */
+    { t0: 24.26, t1: 24.54, shot: 16, r: [0, 0, 960, 1080], rate: 1.00, off: .10, push: [1.06, 1.14], fi: 0, fo: 0, z: 15, seam: [960], grade: GRADE },
+    { t0: 24.26, t1: 24.54, shot: 46, r: [960, 0, 960, 1080], rate: 1.00, off: .14, push: [1.14, 1.06], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 24.54  full bleed ------------------------------------------ */
+    { t0: 24.54, t1: 24.78, shot: 24, r: [0, 0, 1920, 1080], rate: 1.00, off: .06, push: [1.08, 1.18], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* 24.78  three-up — the last frame before the wall ------------- */
+    { t0: 24.78, t1: 25.00, shot: 8, r: [0, 0, 640, 1080], rate: 1.00, off: .12, push: [1.12, 1.02], fi: 0, fo: 0, z: 15, seam: [640], grade: GRADE },
+    { t0: 24.78, t1: 25.00, shot: 19, r: [640, 0, 640, 1080], rate: 1.00, off: .18, push: [1.02, 1.12], fi: 0, fo: 0, z: 15, seam: [1280], grade: GRADE },
+    { t0: 24.78, t1: 25.00, shot: 18, r: [1280, 0, 640, 1080], rate: 1.00, off: .10, push: [1.12, 1.02], fi: 0, fo: 0, z: 15, grade: GRADE },
+
+    /* --- E. THE END : the 80-reel wall arrives here — at 25.00, the only
+       place it exists. 1.20s of hard pull-out, then the same wall is
+       held, breathing, under the lockup until the frame is held at 30.00.
+       The second cut starts on the exact frame the first one ends on
+       (25.00 + 1.20 × .90 + .80 = 1.88), so the move is continuous. ---- */
+    { t0: 25.00, t1: 26.20, shot: 'wall', off: .80, r: [0, 0, 1920, 1080], rate: .90, push: [1.52, 1.06], fi: 0, fo: 0, z: 2, grade: 'saturate(.62) contrast(1.05) brightness(.94)' },
+    { t0: 26.20, t1: 30.00, shot: 'wall', off: 1.88, r: [0, 0, 1920, 1080], rate: .55, push: [1.06, 1.14], fi: 0, fo: 0, z: 2, grade: 'saturate(.45) contrast(1.06) brightness(.92)' }
   ],
 
   /* blue line that crosses the frame and carries the cut (graphic × live) */
@@ -146,7 +186,8 @@ window.TL = {
     { t: 17.36, y: 540, len: .9 },
     { t: 19.09, y: 540, len: .9 },
     { t: 21.31, y: 540, len: 1.0 },
-    { t: 23.00, y: 540, len: 1.0 }
+    { t: 23.00, y: 540, len: .8 },
+    { t: 25.00, y: 540, len: 1.0 }
   ],
 
   /* full-height blue curtain doors — fully closed at t, then swept open */

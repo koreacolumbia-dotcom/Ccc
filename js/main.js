@@ -293,7 +293,7 @@
 
   /* ============================================================ SCENE A */
   var stage = $('stage'), viewport = $('viewport');
-  var scA = $('sc-name'), scB = $('sc-drop'), scC = $('sc-edit'), scD = $('sc-wall'), scE = $('sc-end');
+  var scA = $('sc-name'), scB = $('sc-drop'), scC = $('sc-edit'), scE = $('sc-end');
   var pushA = $('pushA'), aBrand = $('aBrand');
 
   /* ---- the type stage: grid, glow, credit rail, ticker (0 → 15.6) ---- */
@@ -815,17 +815,21 @@
   ];
 
   var cCoord = $('cCoord'), cCut = $('cCut'), cProgFill = $('cProgFill'), cProgTicks = $('cProgTicks');
-  var C_SPAN = CUE.E - CUE.C;
+  var cMetT = document.querySelector('#sc-edit .c-met-t');
+  var C_SPAN = CUE.D - CUE.C;             /* 15.64 → 25.00 : the crew montage */
 
   (function buildProgTicks() {
     if (!cProgTicks) return;
     var b = TL.beats || [];
+    var n = 0;
     for (var i = 0; i < b.length; i++) {
-      if (b[i] <= CUE.C || b[i] >= CUE.E) continue;
+      if (b[i] <= CUE.C || b[i] >= CUE.D) continue;
+      n++;
       var tk = document.createElement('i');
       tk.style.left = r1(((b[i] - CUE.C) / C_SPAN) * 1000) / 10 + '%';
       cProgTicks.appendChild(tk);
     }
+    if (cMetT) cMetT.textContent = '/ ' + (n < 10 ? '0' : '') + n;
   })();
 
   function sceneC(t) {
@@ -858,32 +862,9 @@
     }
   }
 
-  /* ============================================================ SCENE D */
-  var wTl = $('wTl'), wTr = $('wTr'), wCount = $('wCount'), wNum = $('wNum'), wRule = $('wRule');
-  var wIdx = $('wIdx');
-
-  function sceneD(t) {
-    /* the wall lands at 23.00 — the labels ride in on the hit and clear
-       before the end card takes the frame */
-    tagIn(wTl, t, 23.06, 23.34, 24.82, 25.00);
-    tagIn(wTr, t, 23.10, 23.38, 24.82, 25.00);
-
-    var ck = ease.outCubic(tw(t, 23.08, 23.38)) * (1 - ease.inCubic(tw(t, 24.82, 25.00)));
-    wCount.style.opacity = r2(ck);
-    wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 23.08, 23.46))) * 18) + 'px,0)';
-    /* 000 → 080 in about a second, then it holds on 080 */
-    var count = Math.floor(clamp((t - 23.08) / 0.0132, 0, 80));
-    var cs = ('00' + count).slice(-3);
-    if (wNum.textContent !== cs) wNum.textContent = cs;
-
-    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 23.12, 23.64)) * (1 - tw(t, 24.80, 25.00))) + 'px';
-
-    /* the cross-cut index belonged to the old cut — the wall is one shot */
-    if (wIdx) wIdx.style.opacity = '0';
-  }
-
   /* ============================================================ SCENE E
-     25.00 → 30.00 : the 80-reel wall keeps breathing under a three-line
+     25.00 → 30.00 : the 80-reel wall, which exists nowhere before this
+     point, is pulled out and then keeps breathing under a three-line
      lockup. Type sits dead centre; the mark sits at the foot.
      =================================================================== */
   var endStack = $('endStack'), endLogo = $('endLogo'), endRule = $('endRule');
@@ -951,8 +932,8 @@
     { t: 15.43, a: 0.34, k: 0.030 },
     { t: 15.64, a: 0.52, k: 0.045 },
     { t: 21.33, a: 0.24, k: 0.060 },
-    { t: 23.00, a: 0.72, k: 0.085 },
-    { t: 25.00, a: 0.55, k: 0.070 }
+    { t: 23.00, a: 0.34, k: 0.060 },
+    { t: 25.00, a: 0.74, k: 0.085 }
   ];
 
   function flashValue(t) {
@@ -1101,7 +1082,6 @@
     scA.classList.toggle('on', name === 'A');
     scB.classList.toggle('on', name === 'B');
     scC.classList.toggle('on', name === 'C');
-    scD.classList.toggle('on', name === 'D');
     scE.classList.toggle('on', name === 'E');
   }
 
@@ -1110,8 +1090,7 @@
     var name = 'A';
     if (t >= CUE.B) name = 'B';
     if (t >= CUE.C) name = 'C';
-    if (t >= CUE.D) name = 'D';
-    if (t >= CUE.E) name = 'E';
+    if (t >= CUE.D) name = 'E';
     setScene(name);
 
     renderPlanes(t);
@@ -1122,12 +1101,11 @@
     renderTone(t);
     renderInvert(t);
     renderTypeStage(t);
-    if (endGrade) setS(endGrade, 'opacity', String(r3(ease.inOutSine(tw(t, 24.88, 25.34)))));
+    if (endGrade) setS(endGrade, 'opacity', String(r3(ease.inOutSine(tw(t, 25.00, 25.40)))));
 
     if (name === 'A') sceneA(t);
     else if (name === 'B') sceneB(t);
     else if (name === 'C') sceneC(t);
-    else if (name === 'D') sceneD(t);
     else sceneE(t);
 
     renderOptics(t);
