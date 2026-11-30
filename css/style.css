@@ -329,33 +329,42 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 /* ================= E. END ================= */
 #sc-end{
   z-index:18;
-  background:
-    radial-gradient(118% 118% at 50% 44%, #1E8FE2 0%, #0072CE 40%, #00599E 76%, #00477F 100%);
+  background:radial-gradient(ellipse at 50% 46%, #0F88DE 0%, #0072CE 38%, #005FAC 70%, #004E92 100%);
 }
 #sc-end::after{
   content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(120% 110% at 50% 46%, rgba(0,0,0,0) 40%, rgba(0,40,74,.42) 100%);
+  background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 38%, rgba(0,46,86,.42) 100%);
+}
+.end-light{
+  position:absolute;inset:-50%;pointer-events:none;opacity:0;
+  background:linear-gradient(110deg,rgba(255,233,186,0) 44%,rgba(255,230,176,.40) 50%,rgba(255,233,186,0) 56%);
+  mix-blend-mode:screen;will-change:transform,opacity;
 }
 .end-inner{
   position:absolute;left:0;top:0;width:1920px;height:1080px;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  will-change:transform;
+  will-change:transform,opacity;
 }
-.end-logo{width:452px;height:auto;display:block;opacity:0}
-.end-rule{width:0;height:1px;background:rgba(255,255,255,.5);margin:56px 0 40px}
+.end-logo{width:330px;height:auto;display:block;opacity:0}
 .end-w{
   font-family:'GerTT';font-weight:700;
-  font-size:152px;line-height:.92;letter-spacing:.02em;color:#fff;
-  white-space:nowrap;text-align:center;
+  font-size:166px;line-height:1.0;letter-spacing:.008em;color:#fff;
+  white-space:nowrap;text-align:center;margin-top:62px;
+  text-shadow:0 0 58px rgba(245,214,138,.34), 0 12px 34px rgba(0,73,128,.55);
+  will-change:clip-path,transform,opacity,filter;
 }
-.end-foot{
-  margin-top:48px;font-family:'InterV';font-size:12px;font-weight:600;
-  letter-spacing:.44em;color:rgba(255,255,255,.86);opacity:0;
+.end-rule{
+  width:0;height:1px;margin:46px 0 32px;
+  background:linear-gradient(90deg,rgba(255,226,161,0),#FFE2A1,rgba(255,226,161,0));
+}
+.end-kicker{
+  font-family:'InterV';font-size:14px;font-weight:700;letter-spacing:.46em;
+  color:#EAF4FF;opacity:0;text-shadow:0 2px 18px rgba(0,60,110,.6);
 }
 .end-sig{
   position:absolute;left:0;bottom:92px;width:1920px;text-align:center;
   font-family:'InterV';font-size:9.5px;font-weight:600;letter-spacing:.32em;
-  color:rgba(255,255,255,.55);opacity:0;
+  color:rgba(255,255,255,.58);opacity:0;
 }
 
 /* ================= GRAPHIC DEVICES ================= */

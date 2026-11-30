@@ -625,33 +625,45 @@
 
   /* ============================================================ SCENE E */
   var endStack = $('endStack'), endLogo = $('endLogo'), endRule = $('endRule');
-  var endFoot = $('endFoot'), endSig = $('endSig');
-  var endChars = [splitLetters($('endW1')), splitLetters($('endW2'))];
+  var endW1 = $('endW1'), endKicker = $('endKicker'), endSig = $('endSig'), endLight = $('endLight');
 
   function sceneE(t) {
-    /* logo clips up out of the blue */
-    var lk = ease.outQuint(tw(t, 37.62, 38.42));
-    endLogo.style.opacity = r2(c01(tw(t, 37.60, 38.00)));
-    endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 16) + 'px,0)';
+    /* the word arrives like a title card: clip left→right, out of blur */
+    var wk = ease.outQuint(tw(t, 38.02, 39.16));
+    var wb = 1 - ease.outCubic(tw(t, 38.02, 38.78));
+    endW1.style.clipPath = 'inset(-14% ' + r1((1 - wk) * 100) + '% -14% 0)';
+    endW1.style.opacity = r2(c01(tw(t, 38.00, 38.16)));
+    endW1.style.filter = wb > 0.01 ? 'blur(' + r1(wb * 16) + 'px)' : 'none';
+    endW1.style.transform = 'scale(' + r3(1 + 0.18 * (1 - ease.outCubic(tw(t, 38.02, 39.5)))) + ')';
+
+    /* logo clips up from its own baseline */
+    var lk = ease.outQuint(tw(t, 37.74, 38.50));
+    endLogo.style.opacity = r2(c01(tw(t, 37.72, 38.10)));
+    endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 14) + 'px,0)';
     endLogo.style.clipPath = 'inset(' + r1((1 - lk) * 100) + '% 0 0 0)';
 
-    endRule.style.width = r1(560 * ease.inOutCubic(tw(t, 38.46, 39.12))) + 'px';
-    endRule.style.opacity = r2(1 - tw(t, 43.2, 43.9));
+    /* warm hairline opens under the word */
+    endRule.style.width = r1(430 * ease.inOutCubic(tw(t, 38.86, 39.56))) + 'px';
+    endRule.style.opacity = r2(1 - tw(t, 43.0, 43.8));
 
-    letters(endChars[0], t, 38.56, 0.026, 0.58, 120);
-    letters(endChars[1], t, 38.76, 0.032, 0.58, 120);
+    var kk = ease.outCubic(tw(t, 39.24, 39.76));
+    endKicker.style.opacity = r2(kk * (1 - tw(t, 43.0, 43.7)));
+    endKicker.style.letterSpacing = r3(lerp(0.60, 0.46, ease.outCubic(tw(t, 39.24, 40.0)))) + 'em';
 
-    var fk = ease.outCubic(tw(t, 39.66, 40.16));
-    endFoot.style.opacity = r2(fk * (1 - tw(t, 43.1, 43.8)));
-    endFoot.style.transform = 'translate3d(0,' + r1((1 - fk) * 10) + 'px,0)';
+    var sg = ease.outCubic(tw(t, 39.90, 40.46));
+    endSig.style.opacity = r2(sg * (1 - tw(t, 42.9, 43.5)));
 
-    var sg = ease.outCubic(tw(t, 40.46, 41.00));
-    endSig.style.opacity = r2(sg * (1 - tw(t, 43.0, 43.6)));
+    /* gold light passes across the blue, twice */
+    var lp = 0, lx = -40;
+    if (t > 39.40 && t < 42.10) { var u = (t - 39.40) / 2.70; lp = Math.sin(u * Math.PI); lx = lerp(-38, 38, u); }
+    else if (t > 42.30 && t < 44.40) { var v = (t - 42.30) / 2.10; lp = Math.sin(v * Math.PI) * 0.75; lx = lerp(-38, 38, v); }
+    endLight.style.opacity = r2(lp * 0.9);
+    endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
 
-    /* the whole lockup keeps pushing in — slow, to the last frame */
-    var s = 1 + 0.055 * ease.inOutSine(tw(t, 38.70, 44.60));
+    /* the lockup keeps pushing in, then dissolves by 45s */
+    var s = 1 + 0.052 * ease.inOutSine(tw(t, 39.40, 44.70));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
-    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 43.40, 44.85)))));
+    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 43.60, 44.90)))));
   }
 
   /* ======================================================== TRANSITIONS */
