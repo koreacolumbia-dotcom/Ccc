@@ -319,7 +319,11 @@
       var ts = g > 0.05
         ? r1(g * 9) + 'px 0 rgba(226,58,42,.95), ' + r1(-g * 9) + 'px 0 rgba(79,168,234,.65)'
         : '0 0 60px rgba(0,0,0,.55)';
-      if (el.__ts !== ts) { el.__ts = ts; el.style.textShadow = ts; }
+      if (el.__ts !== ts) {
+        el.__ts = ts;
+        var word = el.querySelector('.lock-name');
+        (word || el).style.textShadow = ts;
+      }
       el.style.opacity = r2(1 - out);
     }
 
@@ -457,7 +461,7 @@
     tearStrike(nm[2], t, 8.96);
     var d3 = dramaChars(typeChars, nm[2], nmGhost[2], nmScr[2], t, 8.96, { outDur: 0.58 });
     /* the caret + underline belong to the typewriter, not the drama */
-    tunder3.style.transform = 'scaleX(' + r3(ease.outCubic(tw(t, 7.10, 7.32)) * (1 - tw(t, 8.16, 8.30))) + ')';
+    tunder3.style.transform = 'scaleX(' + r3(ease.outCubic(tw(t, 7.34, 7.54)) * (1 - tw(t, 8.04, 8.18))) + ')';
     var nk = ease.outCubic(tw(t, 7.26, 7.62));
     note3.style.opacity = r2(nk * (1 - tw(t, 8.10, 8.26)));
     note3.style.transform = 'translate3d(0,' + r1((1 - nk) * 8) + 'px,0)';

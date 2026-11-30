@@ -190,9 +190,9 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   letter-spacing:.26em;color:rgba(255,255,255,.40);white-space:nowrap;
 }
 .lockup .strike{
-  position:absolute;left:-8px;top:36px;height:3px;width:102%;
+  position:absolute;left:-8px;top:36px;height:2px;width:102%;
   background:linear-gradient(90deg,rgba(226,58,42,.95) 0%,#fff 18%,#FF6A55 42%,#fff 62%,rgba(226,58,42,.9) 100%);
-  box-shadow:0 0 18px rgba(226,58,42,.55);
+  box-shadow:0 0 12px rgba(226,58,42,.5);
   transform:scaleX(0);transform-origin:left;will-change:transform,opacity;
 }
 .lockup .tunderline{position:absolute;top:86px;height:2px;background:var(--blue);transform:scaleX(0);transform-origin:left}
@@ -225,7 +225,7 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .type .ch{opacity:0}
 .type .ch.on{opacity:1}
 .note-arrow{
-  position:absolute;left:2px;top:118px;
+  position:absolute;left:2px;top:152px;
   font-family:'InterV';font-size:10.5px;font-weight:600;
   letter-spacing:.24em;color:#4FA8EA;opacity:0;
 }
