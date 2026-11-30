@@ -294,7 +294,7 @@
   /* ============================================================ SCENE A */
   var stage = $('stage'), viewport = $('viewport');
   var scA = $('sc-name'), scB = $('sc-drop'), scC = $('sc-edit'), scD = $('sc-wall'), scE = $('sc-end');
-  var pushA = $('pushA');
+  var pushA = $('pushA'), aBrand = $('aBrand');
 
   /* ---- the type stage: grid, glow, credit rail, ticker (0 → 15.6) ---- */
   var typeStage = $('typeStage'), tsGrid = $('tsGrid'), tsGlow1 = $('tsGlow1'), tsGlow2 = $('tsGlow2');
@@ -526,6 +526,7 @@
     histPeriod.style.opacity = r2(hp * outA);
     histPeriod.style.transform = 'translate3d(0,' + r1((1 - hp) * 10) + 'px,0)';
     if (histList) histList.style.opacity = r3(outA);
+    if (aBrand) aBrand.style.opacity = r2(ease.outCubic(tw(t, 0.60, 1.30)) * outA);
 
     /* history rows: appear — tear — dim */
     var rows = [
@@ -651,7 +652,8 @@
      Every beat is cut on a measured onset.
      =================================================================== */
   var bLock = $('bLock'), bBrand = $('bBrand'), bRule2 = $('bRule2'), bSub2 = $('bSub2');
-  var bChars1 = splitLetters($('bNameL1')), bChars2 = splitLetters($('bNameL2'));
+  var blHead = $('blHead');
+  var bChars0 = splitLetters(bBrand), bChars1 = splitLetters($('bNameL1')), bChars2 = splitLetters($('bNameL2'));
   var bCrop = $('bCrop'), bcWord = $('bcWord'), bcGhost = $('bcGhost');
   var bStack = $('bStack'), bsField = $('bsField');
   var bsRows = [$('bs1'), $('bs2'), $('bs3')];
@@ -708,13 +710,12 @@
     var lockOn = t >= 10.66 && t < 11.96;
     show(bLock, lockOn, 'flex');
     if (lockOn) {
-      var bk = ease.outCubic(tw(t, 10.70, 11.02));
-      bBrand.style.opacity = r2(bk);
-      var ls = r3(lerp(0.72, 0.52, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
-      bBrand.style.letterSpacing = ls;
-      bBrand.style.textIndent = ls;
-      slam(bChars1, t, 10.74, 0.017, 0.26);
-      slam(bChars2, t, 10.88, 0.019, 0.26);
+      var bk = ease.outCubic(tw(t, 10.70, 11.04));
+      if (blHead) blHead.style.opacity = r2(bk);
+      /* one stack, three lines : the brand, then the name */
+      slam(bChars0, t, 10.70, 0.014, 0.26);
+      slam(bChars1, t, 10.76, 0.017, 0.26);
+      slam(bChars2, t, 10.86, 0.019, 0.26);
 
       var rk = ease.outCubic(tw(t, 11.04, 11.46));
       bRule2.style.transform = 'scaleX(' + r3(rk) + ')';
@@ -909,19 +910,19 @@
       el.style.transform = 'translate3d(0,' + r1((1 - k) * 30) + 'px,0)';
     }
 
-    /* the hairline opens from the centre */
+    /* the hairline opens from the centre — and stays open */
     var rk = ease.inOutCubic(tw(t, 25.92, 26.58));
-    endRule.style.transform = 'scaleX(' + r3(rk * (1 - tw(t, 28.96, 29.5))) + ')';
+    endRule.style.transform = 'scaleX(' + r3(rk) + ')';
 
     /* FINAL SESSION — small, wide, quiet */
     var kk = ease.outCubic(tw(t, 26.32, 26.88));
-    endKicker.style.opacity = r2(kk * (1 - tw(t, 28.84, 29.32)));
+    endKicker.style.opacity = r2(kk);
     endKicker.style.letterSpacing = r3(lerp(0.88, 0.58, ease.outCubic(tw(t, 26.32, 27.10)))) + 'em';
     endKicker.style.textIndent = endKicker.style.letterSpacing;
 
     /* the mark at the foot */
     var lk = ease.outQuint(tw(t, 26.62, 27.22));
-    endLogo.style.opacity = r2(c01(tw(t, 26.58, 26.98)) * (1 - tw(t, 28.96, 29.42)));
+    endLogo.style.opacity = r2(c01(tw(t, 26.58, 26.98)));
     endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 18) + 'px,0)';
     endLogo.style.clipPath = 'inset(' + r1((1 - lk) * 100) + '% 0 0 0)';
 
@@ -932,10 +933,10 @@
     endLight.style.opacity = r2(lp * 0.85);
     endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
 
-    /* the block breathes in, then the whole plate dissolves */
+    /* the block breathes in — and holds. The end card never dissolves. */
     var s = 1 + 0.034 * ease.inOutSine(tw(t, 25.40, 29.50));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
-    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 29.18, 29.92)))));
+    setS(endStack, 'opacity', '1');
   }
 
   /* ======================================================== TRANSITIONS */
@@ -1133,7 +1134,8 @@
 
     renderOptics(t);
     flashEl.style.opacity = flashValue(t).toFixed(3);
-    fadeEl.style.opacity = r2(ease.inOutSine(tw(t, 29.24, 29.96)));
+    /* no dissolve into black : the last frame stays on screen (event screen) */
+    fadeEl.style.opacity = '0';
     applyAudioFade(t);
 
     syncPlanes(playing);
@@ -1157,16 +1159,19 @@
   var tNow = 0;
   var masterGain = 1;
   var lastRendered = -1;
+  var held = false;                     /* the end card is held after 30.00 */
 
   function audioUsable() { return !fallback && audio && audio.readyState >= 1; }
 
   function getT() {
+    if (held) return DUR;
     if (audioUsable()) return audio.currentTime;
     if (playing) return fbBase + (performance.now() - fbStart) / 1000;
     return fbBase;
   }
 
   function seek(t) {
+    held = false;
     t = clamp(t, 0, DUR);
     if (audioUsable()) { try { audio.currentTime = t; } catch (e) { } }
     fbBase = t; fbStart = performance.now();
@@ -1177,6 +1182,7 @@
 
   function play() {
     if (tNow >= DUR - 0.02) seek(0);
+    held = false;
     playing = true;
     document.body.classList.add('playing');
     if (audioUsable()) {
@@ -1207,6 +1213,7 @@
 
   function finish() {
     playing = false;
+    held = true;
     document.body.classList.remove('playing');
     if (audioUsable()) { audio.pause(); try { audio.currentTime = DUR; } catch (e) { } }
     fbBase = DUR;

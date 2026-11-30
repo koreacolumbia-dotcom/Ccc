@@ -320,10 +320,33 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 #sc-drop > *{z-index:2}
 .b-tag{position:absolute;display:flex;align-items:center;gap:12px}
+.bt-mark{display:block;width:128px;height:auto;opacity:.95;filter:drop-shadow(0 2px 12px rgba(0,0,0,.8))}
+.bt-hair{display:block;width:1px;height:26px;background:linear-gradient(180deg,rgba(0,114,206,0) 0%,#0072CE 30%,#4FA8EA 74%,rgba(79,168,234,0) 100%)}
+.bt-txt{
+  display:block;font-family:'InterV';font-size:8.5px;font-weight:700;letter-spacing:.30em;
+  line-height:1.5;color:rgba(255,255,255,.84);text-shadow:0 1px 14px rgba(0,0,0,.85);
+}
+.bt-txt em{
+  display:block;font-style:normal;font-size:8px;font-weight:600;
+  letter-spacing:.26em;color:rgba(126,186,240,.74);margin-top:4px;
+}
 .b-tl{left:96px;top:74px}
 .b-tr{right:96px;top:74px}
 .b-br{right:96px;bottom:74px}
 #sc-drop .eyebrow{color:rgba(255,255,255,.55);text-shadow:0 1px 18px rgba(0,0,0,.85)}
+
+/* ==== Columbia brand signature — the official line on every scene ==== */
+.bs-mark{display:block;width:112px;height:auto;opacity:.94;filter:drop-shadow(0 2px 12px rgba(0,0,0,.75))}
+.bs-hair{display:block;width:1px;height:28px;background:linear-gradient(180deg,rgba(0,114,206,0) 0%,#0072CE 30%,#4FA8EA 72%,rgba(79,168,234,0) 100%)}
+.bs-txt{
+  display:block;font-family:'InterV';font-size:9px;font-weight:700;letter-spacing:.30em;
+  line-height:1.45;color:rgba(255,255,255,.80);text-shadow:0 1px 14px rgba(0,0,0,.85);
+}
+.bs-txt em{
+  display:block;font-style:normal;font-size:8.5px;font-weight:600;
+  letter-spacing:.26em;color:rgba(120,182,238,.78);margin-top:5px;
+}
+.a-brand{position:absolute;left:96px;bottom:104px;z-index:2;display:flex;align-items:center;gap:16px;opacity:0;will-change:opacity}
 
 /* ---- 10.69  poster lockup — centred -------------------------------- */
 .b-lock{
@@ -331,23 +354,26 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   flex-direction:column;align-items:center;justify-content:center;text-align:center;
   will-change:transform,opacity,filter;
 }
-.bl-brand{
-  font-family:'GerTT';font-weight:700;font-size:22px;line-height:1;
-  letter-spacing:.52em;text-indent:.52em;color:#4FA8EA;opacity:0;margin-bottom:38px;
-  text-shadow:0 2px 24px rgba(0,20,50,.7);
+.bl-head{display:flex;align-items:center;gap:16px;margin-bottom:26px;opacity:0;will-change:opacity}
+.bl-mark{display:block;width:136px;height:auto;opacity:.96;filter:drop-shadow(0 2px 14px rgba(0,0,0,.7))}
+.bl-hair{display:block;width:1px;height:27px;background:linear-gradient(180deg,rgba(0,114,206,0) 0%,#0072CE 30%,#4FA8EA 74%,rgba(79,168,234,0) 100%)}
+.bl-sig{
+  display:block;font-family:'InterV';font-size:9.5px;font-weight:700;
+  letter-spacing:.32em;color:rgba(255,255,255,.82);text-shadow:0 1px 16px rgba(0,0,0,.8);
 }
 .bl-name{
-  font-family:'GerTT';font-weight:700;font-size:214px;line-height:.92;
+  font-family:'GerTT';font-weight:700;font-size:200px;line-height:.94;
   letter-spacing:-.014em;color:#fff;white-space:nowrap;display:block;
   text-shadow:0 8px 46px rgba(0,0,0,.62);
 }
+.bl-name1{color:#4FA8EA;text-shadow:0 8px 46px rgba(0,10,30,.72), 0 0 66px rgba(0,114,206,.34)}
 .bl-name2{margin-top:-.02em}
 .bl-name .ch{display:inline-block;will-change:transform,opacity}
 .bl-rule{
-  width:420px;height:2px;margin:44px 0 0;
+  width:560px;height:2px;margin:42px 0 0;
   background:linear-gradient(90deg,rgba(0,114,206,0) 0%,#0072CE 22%,#4FA8EA 78%,rgba(79,168,234,0) 100%);
   transform:scaleX(0);transform-origin:center center;
-  box-shadow:0 0 16px rgba(0,114,206,.5);
+  box-shadow:0 0 18px rgba(0,114,206,.62);
 }
 .bl-sub{
   margin-top:26px;font-family:'InterV';font-size:11px;font-weight:600;
@@ -424,12 +450,20 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 /* ================= C. FIELD — TONE FLIP SHOWCASE ================= */
 #sc-edit{background:transparent;z-index:14}
+#sc-edit::before{
+  content:'';position:absolute;left:0;top:0;width:1920px;height:190px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,5,6,.46) 0%,rgba(4,5,6,.16) 55%,rgba(4,5,6,0) 100%);
+}
 
 /* motion-graphic layer */
 .c-hud{
   position:absolute;left:96px;top:62px;right:96px;
   display:flex;align-items:center;justify-content:space-between;
   opacity:0;transition:opacity .16s linear;
+}
+.c-hud::before{
+  content:'';position:absolute;left:-110px;top:-64px;width:1060px;height:190px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 46% 50%, rgba(3,8,14,.88) 0%, rgba(3,8,14,.58) 44%, rgba(3,8,14,0) 78%);
 }
 #sc-edit.on .c-hud{opacity:1}
 .c-brand{
@@ -438,6 +472,13 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   color:#fff;text-shadow:0 2px 16px rgba(0,0,0,.75);
 }
 .c-brand i{display:block;width:5px;height:16px;background:#0072CE;box-shadow:0 0 12px rgba(0,114,206,.8)}
+.c-mark{display:block;width:108px;height:auto;opacity:.95;filter:drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+.c-sig{
+  display:flex;align-items:center;gap:12px;font-style:normal;
+  font-family:'InterV';font-size:8.5px;font-weight:600;letter-spacing:.28em;
+  color:rgba(130,190,240,.74);white-space:nowrap;
+}
+.c-sig::before{content:'';display:block;width:24px;height:1px;background:linear-gradient(90deg,rgba(0,114,206,0) 0%,#4FA8EA 100%)}
 .c-met{
   position:absolute;right:96px;bottom:86px;
   display:flex;align-items:baseline;gap:10px;
@@ -510,6 +551,17 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   background:linear-gradient(180deg,rgba(4,5,6,.62) 0%,rgba(4,5,6,0) 100%);
 }
 .w-lab{position:absolute;display:flex;gap:14px;align-items:center}
+.w-lab::before{
+  content:'';position:absolute;left:-80px;top:-58px;width:640px;height:180px;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 50% 50% at 46% 50%, rgba(3,8,14,.88) 0%, rgba(3,8,14,.56) 42%, rgba(3,8,14,0) 78%);
+}
+.w-mark{display:block;width:116px;height:auto;opacity:.94;filter:drop-shadow(0 2px 12px rgba(0,0,0,.8))}
+.w-hair{display:block;width:1px;height:24px;background:linear-gradient(180deg,rgba(0,114,206,0) 0%,#0072CE 32%,#4FA8EA 76%,rgba(79,168,234,0) 100%)}
+.w-txt{
+  display:block;font-family:'InterV';font-size:8.5px;font-weight:700;letter-spacing:.30em;
+  line-height:1.5;color:rgba(255,255,255,.82);text-shadow:0 1px 14px rgba(0,0,0,.85);
+}
+.w-txt em{display:block;font-style:normal;font-size:8px;font-weight:600;letter-spacing:.26em;color:rgba(126,186,240,.72);margin-top:4px}
 .w-tl{left:96px;top:64px}
 .w-tr{right:96px;top:64px}
 #sc-wall .eyebrow{text-shadow:0 1px 16px rgba(0,0,0,.8)}
@@ -707,5 +759,5 @@ body.no-hud #hud{display:none}
 
 /* every display element keeps a real sans underneath GerTT */
 .lock-name,.ghost,.ch-idx,.ch-name,.end-name span,.w-count b,.w-idx b,.start-title,
-.hist-list .idx,.hist-list .nm,.a-ghost,.bl-brand,.bl-name,.bc-word,.bc-ghost,
+.hist-list .idx,.hist-list .nm,.a-ghost,.bl-name,.bc-word,.bc-ghost,
 .bs-row span,.bm-row,.bf-inner span{font-family:'GerTT','InterV',system-ui,sans-serif}
