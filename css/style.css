@@ -50,10 +50,45 @@ body{
 }
 #stage{
   position:relative;width:1920px;height:1080px;flex:0 0 auto;
-  background:var(--ink);
+  background:#040506;
   transform:scale(var(--s));transform-origin:center center;
   overflow:hidden;contain:layout paint style;
 }
+
+/* ================= TYPE STAGE : 0.00 – 15.64, type only ================= */
+#typeStage{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.ts-grid{
+  position:absolute;left:-12%;top:-12%;width:124%;height:124%;
+  background-image:
+    linear-gradient(rgba(126,170,220,.10) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,170,220,.10) 1px,transparent 1px),
+    linear-gradient(rgba(126,170,220,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(126,170,220,.035) 1px,transparent 1px);
+  background-size:480px 480px,480px 480px,120px 120px,120px 120px;
+  -webkit-mask-image:radial-gradient(ellipse 70% 70% at 50% 48%,#000 8%,rgba(0,0,0,.55) 52%,rgba(0,0,0,0) 84%);
+  mask-image:radial-gradient(ellipse 70% 70% at 50% 48%,#000 8%,rgba(0,0,0,.55) 52%,rgba(0,0,0,0) 84%);
+  will-change:transform;
+}
+.ts-glow{position:absolute;border-radius:50%;will-change:transform,opacity;filter:blur(10px)}
+.ts-glow.g1{left:-260px;top:-320px;width:1280px;height:1180px;
+  background:radial-gradient(circle at 50% 50%,rgba(0,114,206,.34) 0%,rgba(0,114,206,.13) 42%,rgba(0,114,206,0) 70%)}
+.ts-glow.g2{right:-420px;bottom:-460px;width:1500px;height:1400px;
+  background:radial-gradient(circle at 50% 50%,rgba(0,82,166,.28) 0%,rgba(0,60,130,.10) 46%,rgba(0,60,130,0) 72%)}
+.ts-ticker{
+  position:absolute;left:0;bottom:74px;width:1920px;height:16px;overflow:hidden;
+  font-family:'InterV';font-size:9px;font-weight:600;letter-spacing:.44em;
+  color:rgba(178,208,242,.55);white-space:nowrap;
+}
+.ts-ticker span{display:inline-block;will-change:transform}
+.ts-rule{position:absolute;left:96px;right:96px;bottom:56px;height:1px;
+  background:linear-gradient(90deg,rgba(0,114,206,0) 0%,rgba(79,168,234,.34) 30%,rgba(79,168,234,.34) 70%,rgba(0,114,206,0) 100%)}
+/* editorial column rule between the history and the lockup */
+.ts-col{position:absolute;left:660px;top:150px;width:1px;height:780px;
+  background:linear-gradient(180deg,rgba(120,170,220,0) 0%,rgba(120,170,220,.22) 18%,rgba(120,170,220,.12) 72%,rgba(120,170,220,0) 100%);
+  transform:scaleY(0);transform-origin:top center;will-change:transform}
+/* static fine scanlines over the whole prologue */
+.ts-lines{position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(180deg,rgba(150,190,235,.035) 0 1px,rgba(0,0,0,0) 1px 4px)}
 
 /* ================= VIDEO PLANES ================= */
 #planes{
@@ -104,8 +139,8 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   background-repeat:repeat;mix-blend-mode:overlay;
 }
 .scan{
-  position:absolute;left:0;width:1920px;height:220px;top:-240px;
-  pointer-events:none;z-index:59;opacity:.35;
+  position:absolute;left:0;width:1920px;height:190px;top:-240px;
+  pointer-events:none;z-index:59;opacity:.20;
   background:linear-gradient(180deg,rgba(255,255,255,0) 0%,rgba(255,255,255,.035) 45%,rgba(255,255,255,.075) 50%,rgba(255,255,255,.02) 56%,rgba(255,255,255,0) 100%);
 }
 .flicker{position:absolute;inset:0;pointer-events:none;z-index:58;background:#000;opacity:0}
@@ -131,8 +166,26 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 #sc-name .veilA{
   position:absolute;inset:0;
   background:
-    radial-gradient(120% 104% at 6% 46%, rgba(6,7,8,.90) 0%, rgba(6,7,8,.70) 38%, rgba(6,7,8,.32) 72%, rgba(6,7,8,.10) 100%),
-    linear-gradient(90deg, rgba(6,7,8,.76) 0%, rgba(6,7,8,.34) 44%, rgba(6,7,8,.04) 100%);
+    radial-gradient(120% 100% at 4% 46%, rgba(4,5,6,.62) 0%, rgba(4,5,6,.34) 40%, rgba(4,5,6,.06) 74%, rgba(4,5,6,0) 100%);
+}
+
+/* the draft number, a typographic watermark behind the lockup */
+.a-ghost{
+  position:absolute;right:78px;top:96px;
+  font-family:'GerTT';font-weight:700;font-size:520px;line-height:.8;
+  letter-spacing:-.04em;color:transparent;
+  -webkit-text-stroke:1.6px rgba(150,190,235,.13);
+  opacity:0;will-change:transform,opacity;
+}
+/* a vertical credit rail on the right edge — type as texture */
+.a-side{
+  position:absolute;right:44px;top:0;width:14px;height:1080px;overflow:hidden;
+  opacity:.75;
+}
+.a-side span{
+  display:block;writing-mode:vertical-rl;text-orientation:mixed;
+  font-family:'InterV';font-size:9px;font-weight:600;letter-spacing:.42em;
+  color:rgba(160,196,236,.34);white-space:nowrap;will-change:transform;
 }
 .push{position:absolute;inset:0;transform-origin:50% 48%;will-change:transform}
 
@@ -259,30 +312,22 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .g-edge-t{top:540px}
 .g-edge-b{bottom:540px}
 
-/* ================= B. DROP ================= */
+/* ================= B. THE NAME IS SET — KINETIC TYPE ================= */
 #sc-drop{background:transparent;z-index:12}
-#sc-drop::after{
-  content:'';position:absolute;left:0;bottom:0;width:1920px;height:340px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,5,6,0) 0%,rgba(4,5,6,.55) 62%,rgba(4,5,6,.82) 100%);
-}
 #sc-drop::before{
-  content:'';position:absolute;left:0;top:0;width:1920px;height:180px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,5,6,.62) 0%,rgba(4,5,6,0) 100%);
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,5,6,.60) 0%,rgba(4,5,6,0) 18%,rgba(4,5,6,0) 82%,rgba(4,5,6,.55) 100%);
 }
 #sc-drop > *{z-index:2}
-#sc-drop .scrimB{
-  position:absolute;left:0;top:0;width:1300px;height:1080px;pointer-events:none;
-  background:linear-gradient(90deg,rgba(4,5,6,.86) 0%,rgba(4,5,6,.66) 42%,rgba(4,5,6,.28) 72%,rgba(4,5,6,0) 100%);
-}
 .b-tag{position:absolute;display:flex;align-items:center;gap:12px}
 .b-tl{left:96px;top:74px}
 .b-tr{right:96px;top:74px}
 .b-br{right:96px;bottom:74px}
-#sc-drop .eyebrow{color:rgba(255,255,255,.62);text-shadow:0 1px 18px rgba(0,0,0,.85),0 0 22px rgba(0,0,0,.55)}
+#sc-drop .eyebrow{color:rgba(255,255,255,.55);text-shadow:0 1px 18px rgba(0,0,0,.85)}
 
-/* ---- the name : COLUMBIA / CREATOR / CREW --------------------------- */
+/* ---- 10.69  poster lockup ------------------------------------------- */
 .b-lock{
-  position:absolute;left:96px;bottom:188px;width:1120px;
+  position:absolute;left:96px;bottom:186px;width:1200px;display:none;
   will-change:transform,opacity,filter,clip-path;
 }
 .bl-brand{
@@ -291,8 +336,8 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   text-shadow:0 2px 24px rgba(0,20,50,.7);
 }
 .bl-name{
-  font-family:'GerTT';font-weight:700;font-size:152px;line-height:.84;
-  letter-spacing:-.014em;color:#fff;white-space:nowrap;display:block;
+  font-family:'GerTT';font-weight:700;font-size:158px;line-height:.84;
+  letter-spacing:-.016em;color:#fff;white-space:nowrap;display:block;
   text-shadow:0 8px 46px rgba(0,0,0,.62);
 }
 .bl-name2{margin-top:-4px}
@@ -309,14 +354,70 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   text-shadow:0 1px 14px rgba(0,0,0,.7);
 }
 
-/* corner tag that keeps the name in frame after the lockup leaves */
-.b-mini{
-  position:absolute;left:96px;bottom:74px;display:flex;align-items:center;gap:12px;
-  font-family:'GerTT';font-weight:700;font-size:13px;letter-spacing:.22em;
-  color:#fff;opacity:0;text-shadow:0 2px 18px rgba(0,0,0,.8);
+/* ---- 11.76  the wordmark, cropped by the frame ---------------------- */
+.b-crop{position:absolute;inset:0;display:none;overflow:hidden}
+.bc-ghost{
+  position:absolute;left:-2%;top:11%;white-space:nowrap;
+  font-family:'GerTT';font-weight:700;font-size:210px;line-height:.9;letter-spacing:.015em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(160,200,240,.22);will-change:transform;
 }
-.b-mini i{display:block;width:5px;height:15px;background:#0072CE;box-shadow:0 0 12px rgba(0,114,206,.7)}
+.bc-word{
+  position:absolute;left:-4%;top:52%;white-space:nowrap;
+  font-family:'GerTT';font-weight:700;font-size:600px;line-height:.8;letter-spacing:-.035em;
+  color:#fff;will-change:transform;
+  text-shadow:0 12px 90px rgba(0,0,0,.55);
+}
 
+/* ---- 12.66  three lines on a blue field, then inverted -------------- */
+.b-stack{position:absolute;inset:0;display:none}
+.bs-field{
+  position:absolute;left:0;top:288px;width:1920px;height:552px;
+  background:#0072CE;transform:scaleX(0);transform-origin:left center;
+  will-change:transform;box-shadow:0 0 90px rgba(0,114,206,.45);
+}
+.bs-row{
+  position:absolute;left:96px;width:1728px;display:flex;align-items:baseline;gap:40px;
+  opacity:0;will-change:transform,opacity;
+}
+.bs-row i{
+  font-family:'InterV';font-size:11px;font-weight:700;letter-spacing:.3em;
+  color:rgba(255,255,255,.62);font-style:normal;
+}
+.bs-row span{
+  font-family:'GerTT';font-weight:700;font-size:176px;line-height:1;letter-spacing:-.012em;
+  color:#fff;white-space:nowrap;
+}
+.bs-row.r2 span{color:transparent;-webkit-text-stroke:2px #fff}
+#bs1{top:298px}
+#bs2{top:474px}
+#bs3{top:650px}
+.b-stack.inv .bs-field{background:#F2F1EC}
+.b-stack.inv .bs-row span{color:#0072CE}
+.b-stack.inv .bs-row.r2 span{color:transparent;-webkit-text-stroke:2px #0072CE}
+.b-stack.inv .bs-row i{color:rgba(0,60,110,.6)}
+
+/* ---- 13.50  the name, repeated across the frame -------------------- */
+.b-marq{position:absolute;inset:0;display:none;overflow:hidden}
+.bm-row{
+  position:absolute;left:0;white-space:nowrap;
+  font-family:'GerTT';font-weight:700;font-size:124px;line-height:1;letter-spacing:-.008em;
+  color:#fff;will-change:transform;
+}
+.bm-row span{padding-right:.22em}
+.bm-row em{font-style:normal;color:#0072CE;padding-right:.22em}
+#bm1{top:236px}
+#bm2{top:418px;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85)}
+#bm3{top:614px}
+#bm4{top:790px;color:transparent;-webkit-text-stroke:1.5px rgba(79,168,234,.55)}
+
+/* ---- 14.54  full bleed, condensed into the flash ------------------- */
+.b-final{position:absolute;inset:0;display:none;overflow:hidden}
+.bf-inner{position:absolute;left:96px;top:50%;transform:translateY(-50%);will-change:transform}
+.bf-inner span{
+  display:block;font-family:'GerTT';font-weight:700;font-size:330px;line-height:.84;
+  letter-spacing:-.025em;color:#fff;white-space:nowrap;
+  text-shadow:0 10px 70px rgba(0,0,0,.45);
+}
 /* ================= C. FIELD — TONE FLIP SHOWCASE ================= */
 #sc-edit{background:transparent;z-index:14}
 
@@ -433,48 +534,62 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 .w-idx b{font-family:'GerTT';font-weight:700;font-size:26px;letter-spacing:.04em;color:#fff}
 
-/* ================= E. END ================= */
-#sc-end{
-  z-index:18;
-  background:radial-gradient(ellipse at 50% 46%, #0F88DE 0%, #0072CE 38%, #005FAC 70%, #004E92 100%);
+/* ================= E. END : wall + three-line lockup ================= */
+#sc-end{z-index:18;background:transparent}
+
+/* the wall is graded into Columbia blue before the type lands on it */
+#endGrade{
+  position:absolute;inset:0;z-index:3;pointer-events:none;opacity:0;
+  background:
+    radial-gradient(ellipse 88% 76% at 50% 44%, rgba(0,122,226,.24) 0%, rgba(0,72,150,.10) 48%, rgba(0,0,0,0) 76%),
+    linear-gradient(180deg, rgba(5,26,56,.76) 0%, rgba(12,54,106,.58) 44%, rgba(3,16,34,.82) 100%);
 }
-#sc-end::after{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 38%, rgba(0,46,86,.42) 100%);
+#endGrade::after{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 68% 62% at 50% 48%, rgba(0,0,0,0) 34%, rgba(2,9,18,.55) 100%);
 }
-.end-inner,.end-sig,.end-light{position:absolute;z-index:2}
+.end-scrim{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 52% 46% at 50% 46%, rgba(1,8,18,.52) 0%, rgba(1,8,18,.22) 58%, rgba(1,8,18,0) 100%);
+}
 .end-light{
-  position:absolute;inset:-50%;pointer-events:none;opacity:0;
-  background:linear-gradient(110deg,rgba(255,233,186,0) 44%,rgba(255,230,176,.40) 50%,rgba(255,233,186,0) 56%);
-  mix-blend-mode:screen;will-change:transform,opacity;
+  position:absolute;inset:-50%;z-index:2;pointer-events:none;opacity:0;
+  background:linear-gradient(104deg,rgba(255,233,186,0) 42%,rgba(255,236,190,.20) 50%,rgba(255,233,186,0) 58%);
+  filter:blur(18px);will-change:transform,opacity;
 }
 .end-inner{
-  position:absolute;left:0;top:0;width:1920px;height:1080px;
+  position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   will-change:transform,opacity;
 }
-.end-logo{width:330px;height:auto;display:block;opacity:0}
-.end-w{
-  font-family:'GerTT';font-weight:700;
-  font-size:166px;line-height:1.0;letter-spacing:.008em;color:#fff;
-  white-space:nowrap;text-align:center;margin-top:62px;
-  text-shadow:0 0 58px rgba(245,214,138,.34), 0 12px 34px rgba(0,73,128,.55);
-  will-change:clip-path,transform,opacity,filter;
+.end-year{
+  font-family:'InterV';font-size:15px;font-weight:600;letter-spacing:.66em;
+  color:rgba(255,255,255,.92);margin-bottom:30px;opacity:0;text-indent:.66em;
+  text-shadow:0 2px 22px rgba(0,24,50,.85);
+}
+.end-name{display:flex;flex-direction:column;align-items:center;margin:0}
+.end-name span{
+  display:block;font-family:'GerTT';font-weight:700;
+  font-size:198px;line-height:.93;letter-spacing:-.014em;
+  color:#fff;white-space:nowrap;opacity:0;
+  text-shadow:0 14px 60px rgba(0,16,36,.72), 0 0 90px rgba(0,110,200,.28);
+  will-change:clip-path,transform,opacity;
 }
 .end-rule{
-  width:0;height:1px;margin:46px 0 32px;
-  background:linear-gradient(90deg,rgba(255,226,161,0),#FFE2A1,rgba(255,226,161,0));
+  width:680px;height:1px;margin:46px 0 0;box-shadow:0 0 12px rgba(120,190,255,.35);
+  background:linear-gradient(90deg,rgba(0,114,206,0) 0%,#4FA8EA 20%,#FFFFFF 50%,#FFE2A1 80%,rgba(255,226,161,0) 100%);
+  transform:scaleX(0);transform-origin:center center;will-change:transform;
 }
 .end-kicker{
-  font-family:'InterV';font-size:14px;font-weight:700;letter-spacing:.46em;
-  color:#EAF4FF;opacity:0;text-shadow:0 2px 18px rgba(0,60,110,.6);
+  margin-top:28px;font-family:'InterV';font-size:12px;font-weight:600;
+  letter-spacing:.58em;color:rgba(255,255,255,.94);opacity:0;text-indent:.58em;
+  text-shadow:0 2px 20px rgba(0,24,50,.9);
 }
-.end-sig{
-  position:absolute;left:0;bottom:92px;width:1920px;text-align:center;
-  font-family:'InterV';font-size:9.5px;font-weight:600;letter-spacing:.32em;
-  color:rgba(255,255,255,.58);opacity:0;
+.end-logo-wrap{
+  position:absolute;left:0;bottom:72px;width:1920px;z-index:3;
+  display:flex;justify-content:center;
 }
-
+.end-logo{width:184px;height:auto;display:block;opacity:0;will-change:transform,opacity}
 /* ================= GRAPHIC DEVICES ================= */
 .sweep{position:absolute;left:0;top:0;width:1920px;height:0;z-index:41;pointer-events:none;opacity:0;visibility:hidden}
 .sweep i{position:absolute;left:0;width:100%;height:2px;will-change:transform,opacity}
@@ -486,6 +601,14 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   background:var(--blue);transform:translate3d(-101%,0,0);
   will-change:transform;visibility:hidden;pointer-events:none;
 }
+
+/* venetian slits — the cut arrives in seven hard bands */
+.slits{position:absolute;inset:0;z-index:39;pointer-events:none;display:flex;visibility:hidden}
+.slits i{flex:1 1 0;display:block;background:#0072CE;transform:scaleY(0);transform-origin:top center;will-change:transform}
+.slits i:nth-child(even){background:#040506;transform-origin:bottom center}
+
+/* colour-temperature strobe on a cut boundary */
+.tone{position:absolute;inset:0;z-index:38;pointer-events:none;opacity:0;background:#FF7A45}
 .flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:42;pointer-events:none}
 .fadeout{position:absolute;inset:0;background:#000;opacity:0;z-index:44;pointer-events:none}
 .preload-note{
@@ -579,5 +702,6 @@ body.rec #btnRec span::after{content:" ●"}
 body.no-hud #hud{display:none}
 
 /* every display element keeps a real sans underneath GerTT */
-.lock-name,.ghost,.ch-idx,.ch-name,.end-w,.b-word,.w-count b,.w-idx b,.start-title,
-.hist-list .idx,.hist-list .nm{font-family:'GerTT','InterV',system-ui,sans-serif}
+.lock-name,.ghost,.ch-idx,.ch-name,.end-name span,.w-count b,.w-idx b,.start-title,
+.hist-list .idx,.hist-list .nm,.a-ghost,.bl-brand,.bl-name,.bc-word,.bc-ghost,
+.bs-row span,.bm-row,.bf-inner span{font-family:'GerTT','InterV',system-ui,sans-serif}

@@ -119,8 +119,7 @@
     d.className = 'plane';
     var v = document.createElement('video');
     var s = srcFor(k);
-    v.src = s.mp4;
-    if (s.jpg) v.poster = s.jpg;
+    v.poster = s.jpg || '';
     v.muted = true;
     v.playsInline = true;
     v.loop = true;
@@ -133,10 +132,24 @@
     for (var i = 0; i < 4; i++) cm.appendChild(document.createElement('i'));
     d.appendChild(cm);
     planesBox.appendChild(d);
-    var P = { key: k, el: d, v: v, on: false, want: 0, rate: 1, crop: null };
+    var P = { key: k, el: d, v: v, on: false, want: 0, rate: 1, crop: null,
+              src: s.mp4, loaded: false };
     PLANES[k] = P;
     PLANE_ORDER.push(P);
     return P;
+  }
+
+  /* v4 — 43 sources live in one page, so a plane only pulls its file when
+     the edit is about to need it (plus a 2.2s look-ahead). The poster
+     holds the frame until the file answers. */
+  function loadPlane(P) {
+    if (!P || P.loaded) return;
+    P.loaded = true;
+    P.v.src = P.src;
+    P.v.load();
+    P.v.addEventListener('loadeddata', function () {
+      if (P.on) { try { P.v.currentTime = P.want || 0; } catch (e) { } }
+    });
   }
 
   /* build every plane used by the edit, in timeline order */
@@ -152,6 +165,7 @@
 
   function setWant(P, t, rate) {
     P.on = true;
+    loadPlane(P);
     var d = P.v.duration || 0;
     var tt = t;
     if (d > 0.05) tt = ((tt % d) + d) % d;
@@ -202,6 +216,13 @@
   function renderPlanes(t) {
     var i, P;
     var seamList = [];
+
+    /* pull the next two seconds of footage while this frame runs */
+    for (i = 0; i < CUTS.length; i++) {
+      var cn = CUTS[i];
+      if (cn.t0 > t - 0.4 && cn.t0 < t + 2.2) loadPlane(PLANES[cn.shot]);
+    }
+
     for (i = 0; i < PLANE_ORDER.length; i++) {
       P = PLANE_ORDER[i];
       P.on = false;
@@ -252,7 +273,15 @@
       var pr = c.t1 > c.t0 ? c01((t - c.t0) / (c.t1 - c.t0)) : 0;
       if (c.step) pr = Math.round(pr * c.step) / c.step;
       var sc = lerp(pu[0], pu[1], ease.inOutSine(pr));
-      setS(P.v, 'transform', 'scale(' + r3(sc) + ')');
+      /* X8-style stretch: the panel lands distorted and snaps back */
+      var sx = 1, sy = 1;
+      if (c.stretch) {
+        var ks = ease.outCubic(c01((t - c.t0) / (c.stretchDur || 0.28)));
+        sx = lerp(c.stretch[0], 1, ks);
+        sy = lerp(c.stretch[1], 1, ks);
+      }
+      setS(P.v, 'transform', 'scale(' + r3(sc * sx) + ',' + r3(sc * sy) + ')');
+      if (P.grade !== (c.grade || 'none')) { P.grade = c.grade || 'none'; P.v.style.filter = P.grade; }
       setS(P.v, 'objectPosition', c.pos || '50% 50%');
 
       P.on = true;
@@ -266,6 +295,53 @@
   var stage = $('stage'), viewport = $('viewport');
   var scA = $('sc-name'), scB = $('sc-drop'), scC = $('sc-edit'), scD = $('sc-wall'), scE = $('sc-end');
   var pushA = $('pushA');
+
+  /* ---- the type stage: grid, glow, credit rail, ticker (0 → 15.6) ---- */
+  var typeStage = $('typeStage'), tsGrid = $('tsGrid'), tsGlow1 = $('tsGlow1'), tsGlow2 = $('tsGlow2');
+  var tsTicker = $('tsTicker'), aSide = $('aSide'), aGhost = $('aGhost'), tsCol = $('tsCol');
+  var tsUnit = 0, sideUnit = 0;
+
+  function measureStage() {
+    if (tsTicker) tsUnit = tsTicker.getBoundingClientRect().width / 6 || 0;
+    if (aSide) sideUnit = aSide.getBoundingClientRect().height / 3 || 0;
+  }
+
+  function renderTypeStage(t) {
+    var op = 1 - ease.inOutSine(tw(t, 15.28, 15.60));
+    setS(typeStage, 'opacity', r3(op));
+    var v = op > 0.01 ? 'visible' : 'hidden';
+    if (typeStage.style.visibility !== v) typeStage.style.visibility = v;
+    if (op <= 0.01) return;
+
+    /* the grid drifts a hair; the two glows breathe against each other */
+    setS(tsGrid, 'transform', 'translate3d(' + r1(-6 + t * 1.6) + 'px,' + r1(-4 + t * 2.2) + 'px,0)');
+    setS(tsGlow1, 'transform', 'translate3d(' + r1(Math.sin(t * 0.26) * 54) + 'px,' + r1(Math.cos(t * 0.21) * 38) + 'px,0)');
+    setS(tsGlow2, 'transform', 'translate3d(' + r1(Math.cos(t * 0.19) * -62) + 'px,' + r1(Math.sin(t * 0.24) * -40) + 'px,0)');
+
+    if (tsUnit > 4) {
+      var x = -((t * 46) % tsUnit);
+      setS(tsTicker, 'transform', 'translate3d(' + r2(x) + 'px,0,0)');
+    }
+    if (sideUnit > 4) {
+      var y = -((t * 26) % sideUnit);
+      setS(aSide, 'transform', 'translate3d(0,' + r2(y) + 'px,0)');
+    }
+    if (tsCol) setS(tsCol, 'transform', 'scaleY(' + r3(ease.inOutCubic(tw(t, 1.10, 2.30))) + ')');
+  }
+
+  /* the draft number behind the lockup — changes on every rewrite */
+  var GHOST_T = [1.62, 3.58, 5.58, 9.18];
+  function renderGhost(t) {
+    var i = 0, k;
+    for (k = 0; k < GHOST_T.length; k++) if (t >= GHOST_T[k]) i = k;
+    var s = GHOST_T[i];
+    var a = ease.outCubic(tw(t, s, s + 0.55));
+    var out = 1 - ease.inCubic(tw(t, 10.16, 10.58));
+    var label = '0' + (i + 1);
+    if (aGhost.textContent !== label) aGhost.textContent = label;
+    setS(aGhost, 'opacity', r3(a * out));
+    setS(aGhost, 'transform', 'translate3d(0,' + r1((1 - a) * 40) + 'px,0) scale(' + r3(1.07 - 0.07 * a) + ')');
+  }
 
   var histEyebrow = $('histEyebrow'), histHair = $('histHair'), histPeriod = $('histPeriod'), histList = $('histList');
   var histItems = [$('h1'), $('h2'), $('h3'), $('h4')];
@@ -438,6 +514,7 @@
     var pk = ease.inOutSine(c01(t / CUE.B));
     var micro = Math.sin(t * 0.9) * 1.2;
     setS(pushA, 'transform', 'scale(' + r3(1 + 0.085 * pk) + ') translate3d(0,' + r1(-10 * pk + micro * 0.25) + 'px,0)');
+    renderGhost(t);
 
     /* history head — clears as the adopted name takes over */
     var hk = ease.outCubic(tw(t, 0.95, 1.55));
@@ -568,11 +645,26 @@
     caret3.style.opacity = showing ? blink : 0;
   }
 
-  /* ============================================================ SCENE B */
+  /* ============================================================ SCENE B
+     10.69 → 15.64 : the name is set. Five typographic beats, no footage.
+     lockup → crop → blue-field stack → repeat → full bleed.
+     Every beat is cut on a measured onset.
+     =================================================================== */
   var bLock = $('bLock'), bBrand = $('bBrand'), bRule2 = $('bRule2'), bSub2 = $('bSub2');
-  var bMini = $('bMini');
   var bChars1 = splitLetters($('bNameL1')), bChars2 = splitLetters($('bNameL2'));
+  var bCrop = $('bCrop'), bcWord = $('bcWord'), bcGhost = $('bcGhost');
+  var bStack = $('bStack'), bsField = $('bsField');
+  var bsRows = [$('bs1'), $('bs2'), $('bs3')];
+  var bMarq = $('bMarq'), bmRows = [$('bm1'), $('bm2'), $('bm3'), $('bm4')];
+  var bFinal = $('bFinal'), bfInner = $('bfInner');
+  var bfRows = bfInner ? Array.prototype.slice.call(bfInner.children) : [];
   var bTagL = $('bTagL'), bTagR = $('bTagR'), bTagBR = $('bTagBR'), bTC = $('bTC');
+
+  function show(el, on) {
+    if (!el) return;
+    var d = on ? 'block' : 'none';
+    if (el.__d !== d) { el.__d = d; el.style.display = d; }
+  }
 
   /* a word that slams out of the lens: falls in, overshoots, settles */
   function slam(chars, t, t0, stagger, dur) {
@@ -590,55 +682,145 @@
   }
 
   function tagIn(el, t, t0, t1, t2, t3) {
+    if (!el) return;
     var a = ease.outCubic(tw(t, t0, t1));
     var b = t2 ? ease.inCubic(tw(t, t2, t3)) : 0;
     el.style.opacity = r2(a * (1 - b));
     el.style.transform = 'translate3d(0,' + r1((1 - a) * 10 - b * 10) + 'px,0)';
   }
 
+  /* the repeat rows: six copies of the name, measured for a seamless loop */
+  (function buildMarq() {
+    var html = '';
+    for (var k = 0; k < 6; k++) html += '<span>COLUMBIA CREATOR CREW</span><em>\u2014</em>';
+    for (var i = 0; i < bmRows.length; i++) {
+      if (!bmRows[i]) continue;
+      bmRows[i].innerHTML = html;
+      bmRows[i].__unit = 0;
+    }
+  })();
+
+  function measureMarq() {
+    for (var i = 0; i < bmRows.length; i++) {
+      var r = bmRows[i];
+      if (r && r.children.length > 1) {
+        r.__unit = r.children[0].getBoundingClientRect().width +
+                   r.children[1].getBoundingClientRect().width;
+      }
+    }
+  }
+
   function sceneB(t) {
     /* corner labels — gone before the tone flip */
-    tagIn(bTagL, t, 10.72, 11.06, 15.20, 15.58);
-    tagIn(bTagR, t, 10.76, 11.10, 15.20, 15.58);
-    tagIn(bTagBR, t, 10.84, 11.18, 15.20, 15.58);
+    tagIn(bTagL, t, 10.72, 11.06, 15.24, 15.58);
+    tagIn(bTagR, t, 10.76, 11.10, 15.24, 15.58);
+    tagIn(bTagBR, t, 10.84, 11.18, 15.24, 15.58);
 
-    /* ---- the name : COLUMBIA / CREATOR / CREW ---- */
-    var bk = ease.outCubic(tw(t, 10.70, 11.02));
-    bBrand.style.opacity = r2(bk);
-    bBrand.style.letterSpacing = r3(lerp(0.64, 0.44, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
+    var p = punch(t);
 
-    slam(bChars1, t, 10.79, 0.026, 0.34);
-    slam(bChars2, t, 10.93, 0.030, 0.34);
+    /* ---------------- 01 · 10.69 the poster lockup ---------------- */
+    var lockOn = t >= 10.66 && t < 11.96;
+    show(bLock, lockOn);
+    if (lockOn) {
+      var bk = ease.outCubic(tw(t, 10.70, 11.02));
+      bBrand.style.opacity = r2(bk);
+      bBrand.style.letterSpacing = r3(lerp(0.64, 0.46, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
+      slam(bChars1, t, 10.74, 0.017, 0.26);
+      slam(bChars2, t, 10.88, 0.019, 0.26);
 
-    /* the lockup is punched by the record, then leaves upward */
-    var p = punch(t) * 0.022;
-    var ex = ease.inCubic(tw(t, 13.06, 13.40));
-    bLock.style.opacity = r2(1 - ex);
-    bLock.style.filter = ex > 0.004 ? 'blur(' + r2(ex * 16) + 'px)' : 'none';
-    bLock.style.clipPath = 'inset(0 0 ' + r1(ex * 62) + '% 0)';
-    bLock.style.transform = 'translate3d(' + r1(-ex * 190) + 'px,' + r1(-ex * 26) + 'px,0) scale(' + r3(1 + p + ex * 0.05) + ')';
-    bLock.style.transformOrigin = '0% 82%';
+      var rk = ease.outCubic(tw(t, 11.04, 11.46));
+      bRule2.style.transform = 'scaleX(' + r3(rk) + ')';
+      var sk = ease.outCubic(tw(t, 11.22, 11.58));
+      bSub2.style.opacity = r2(sk);
+      bSub2.style.transform = 'translate3d(0,' + r1((1 - sk) * 9) + 'px,0)';
 
-    /* blue rule + credit line */
-    var rk = ease.outCubic(tw(t, 11.26, 11.72));
-    bRule2.style.transform = 'scaleX(' + r3(rk * (1 - tw(t, 13.08, 13.44))) + ')';
-    var sk = ease.outCubic(tw(t, 11.50, 11.90));
-    bSub2.style.opacity = r2(sk * (1 - tw(t, 13.08, 13.44)));
-    bSub2.style.transform = 'translate3d(0,' + r1((1 - sk) * 9) + 'px,0)';
+      /* 11.81 — pulled up and out, hard */
+      var ex = ease.inCubic(tw(t, 11.74, 11.94));
+      bLock.style.opacity = r2(1 - ex);
+      bLock.style.filter = ex > 0.004 ? 'blur(' + r2(ex * 14) + 'px)' : 'none';
+      bLock.style.clipPath = 'inset(0 0 ' + r1(ex * 62) + '% 0)';
+      bLock.style.transform = 'translate3d(0,' + r1(-ex * 96) + 'px,0) scale(' + r3(1 + p * 0.022) + ')';
+      bLock.style.transformOrigin = '50% 70%';
+    }
 
-    /* the corner tag keeps the name in frame while the picture runs */
-    var mk = ease.outCubic(tw(t, 13.58, 13.96));
-    var mo = ease.inCubic(tw(t, 15.40, 15.62));
-    bMini.style.opacity = r2(mk * (1 - mo));
-    bMini.style.transform = 'translate3d(0,' + r1((1 - mk) * 8 - mo * 6) + 'px,0)';
+    /* ---------------- 02 · 11.81 the wordmark, cropped ---------------- */
+    var cropOn = t >= 11.76 && t < 12.82;
+    show(bCrop, cropOn);
+    if (cropOn) {
+      var ca = ease.outQuint(tw(t, 11.78, 12.08));
+      var cz = 1 + 0.09 * ease.inOutSine(tw(t, 11.78, 12.72));
+      bcWord.style.transform = 'translate3d(' + r1(-150 + 300 * (1 - ca)) + 'px,-50%,0) scale(' +
+        r3(cz * (1 + 0.18 * (1 - ca))) + ')';
+      bcWord.style.opacity = r2(c01(tw(t, 11.78, 11.86)));
+      bcGhost.style.transform = 'translate3d(' + r1(80 - (t - 11.76) * 170) + 'px,0,0)';
+      bcGhost.style.opacity = r2(0.9 * c01(tw(t, 11.80, 12.08)));
+      /* 12.69 — the frame wipes up into the blue field */
+      var cx = ease.inCubic(tw(t, 12.64, 12.82));
+      bcWord.style.clipPath = 'inset(0 0 ' + r1(cx * 100) + '% 0)';
+      bcGhost.style.clipPath = 'inset(' + r1(cx * 100) + '% 0 0 0)';
+    }
+
+    /* ---------------- 03 · 12.69 three lines on a blue field -------- */
+    var stackOn = t >= 12.62 && t < 13.50;
+    show(bStack, stackOn);
+    if (stackOn) {
+      var fa = ease.inOutCubic(tw(t, 12.62, 12.78));
+      bsField.style.transform = 'scaleX(' + r3(fa) + ')';
+      for (var i = 0; i < 3; i++) {
+        var row = bsRows[i];
+        var ti = 12.69 + i * 0.25;
+        var kin = ease.outQuint(tw(t, ti, ti + 0.28));
+        row.style.opacity = r2(c01(kin * 2));
+        row.style.transform = 'translate3d(' + r1((1 - kin) * -300) + 'px,0,0)';
+      }
+      /* 13.26 — the field flips: white plate, Columbia blue type */
+      var inv = t >= 13.26;
+      if (bStack.__inv !== inv) { bStack.__inv = inv; bStack.classList.toggle('inv', inv); }
+    }
+
+    /* ---------------- 04 · 13.55 the name, repeated ---------------- */
+    var marqOn = t >= 13.50 && t < 14.58;
+    show(bMarq, marqOn);
+    if (marqOn) {
+      var q = Math.floor(t * 12) / 12;                  /* 12fps held */
+      for (var j = 0; j < 3; j++) {
+        var el = bmRows[j];
+        if (!el) continue;
+        var u = el.__unit || 900;
+        var spd = [980, 620, 1240, 840][j];
+        var off = (q * spd) % u;
+        var x = (j === 1 || j === 3) ? (off - u) : (-off);
+        var kin2 = ease.outCubic(tw(t, 13.50 + j * 0.012, 13.58 + j * 0.012));
+        var kout2 = ease.inCubic(tw(t, 14.42, 14.56));
+        el.style.opacity = r2(1 - kout2);
+        el.style.transform = 'translate3d(' + r2(x) + 'px,' +
+          r1((1 - kin2) * (j === 1 ? 34 : -34)) + 'px,0)';
+      }
+    }
+
+    /* ---------------- 05 · 14.54 full bleed, then condensed -------- */
+    var finalOn = t >= 14.52 && t < 15.68;
+    show(bFinal, finalOn);
+    if (finalOn) {
+      var cond = ease.inOutCubic(tw(t, 15.10, 15.44));
+      var pb = 1 + p * 0.012;
+      bfInner.style.transform = 'translate3d(' + r1(-cond * 46) + 'px,-50%,0) scale(' +
+        r3(pb * (1 - cond * 0.11)) + ',' + r3(pb * (1 + cond * 0.02)) + ')';
+      for (var m = 0; m < 3; m++) {
+        var ft = 14.56 + m * 0.10;
+        var fk = ease.outQuint(tw(t, ft, ft + 0.26));
+        var fo2 = ease.inCubic(tw(t, 15.48, 15.64));
+        bfRows[m].style.clipPath = 'inset(0 ' + r1((1 - fk) * 100) + '% 0 0)';
+        bfRows[m].style.transform = 'translate3d(' + r1((1 - fk) * -90) + 'px,0,0)';
+        bfRows[m].style.opacity = r2(1 - fo2);
+      }
+    }
 
     /* timecode readout rolls with the clock */
     var fr = Math.floor((t % 1) * 24);
-    var secs = Math.floor(t);
-    var tc = 'TC 00:00:' + pad2(secs) + ':' + pad2(fr);
+    var tc = 'TC 00:00:' + pad2(Math.floor(t)) + ':' + pad2(fr);
     if (bTC.textContent !== tc) bTC.textContent = tc;
   }
-
   /* ============================================================ SCENE C */
   var chs = [$('ch1'), $('ch2'), $('ch3'), $('ch4')];
   var CH = [
@@ -719,74 +901,87 @@
     if (wIdxNum.textContent !== s) wIdxNum.textContent = s;
   }
 
-  /* ============================================================ SCENE E */
+  /* ============================================================ SCENE E
+     25.00 → 30.00 : the 80-reel wall keeps breathing under a three-line
+     lockup. Type sits dead centre; the mark sits at the foot.
+     =================================================================== */
   var endStack = $('endStack'), endLogo = $('endLogo'), endRule = $('endRule');
-  var endW1 = $('endW1'), endKicker = $('endKicker'), endSig = $('endSig'), endLight = $('endLight');
+  var endYear = $('endYear'), endKicker = $('endKicker'), endLight = $('endLight');
+  var endLines = [$('endL1'), $('endL2'), $('endL3')];
 
   function sceneE(t) {
-    /* 25.00 → 30.00 : the award-film lockup, arrived fast, held still */
-    var wk = ease.outQuint(tw(t, 25.26, 26.16));
-    var wb = 1 - ease.outCubic(tw(t, 25.26, 25.86));
-    endW1.style.clipPath = 'inset(-14% ' + r1((1 - wk) * 100) + '% -14% 0)';
-    endW1.style.opacity = r2(c01(tw(t, 25.24, 25.40)));
-    endW1.style.filter = wb > 0.01 ? 'blur(' + r1(wb * 16) + 'px)' : 'none';
-    endW1.style.transform = 'scale(' + r3(1 + 0.16 * (1 - ease.outCubic(tw(t, 25.26, 26.6)))) + ')';
+    /* 2026 */
+    var yk = ease.outCubic(tw(t, 25.12, 25.54));
+    endYear.style.opacity = r2(yk);
+    endYear.style.transform = 'translate3d(0,' + r1((1 - yk) * 16) + 'px,0)';
 
-    /* logo clips up from its own baseline */
-    var lk = ease.outQuint(tw(t, 25.04, 25.66));
-    endLogo.style.opacity = r2(c01(tw(t, 25.02, 25.32)));
-    endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 14) + 'px,0)';
+    /* the three lines rise out of their own baseline */
+    for (var i = 0; i < 3; i++) {
+      var ti = 25.18 + i * 0.11;
+      var k = ease.outQuint(tw(t, ti, ti + 0.54));
+      var el = endLines[i];
+      if (!el) continue;
+      el.style.opacity = r2(c01(tw(t, ti, ti + 0.14)));
+      el.style.clipPath = 'inset(' + r1((1 - k) * 104) + '% 0 0 0)';
+      el.style.transform = 'translate3d(0,' + r1((1 - k) * 30) + 'px,0)';
+    }
+
+    /* the hairline opens from the centre */
+    var rk = ease.inOutCubic(tw(t, 25.92, 26.58));
+    endRule.style.transform = 'scaleX(' + r3(rk * (1 - tw(t, 28.96, 29.5))) + ')';
+
+    /* FINAL SESSION — small, wide, quiet */
+    var kk = ease.outCubic(tw(t, 26.32, 26.88));
+    endKicker.style.opacity = r2(kk * (1 - tw(t, 28.84, 29.32)));
+    endKicker.style.letterSpacing = r3(lerp(0.88, 0.58, ease.outCubic(tw(t, 26.32, 27.10)))) + 'em';
+    endKicker.style.textIndent = endKicker.style.letterSpacing;
+
+    /* the mark at the foot */
+    var lk = ease.outQuint(tw(t, 26.62, 27.22));
+    endLogo.style.opacity = r2(c01(tw(t, 26.58, 26.98)) * (1 - tw(t, 28.96, 29.42)));
+    endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 18) + 'px,0)';
     endLogo.style.clipPath = 'inset(' + r1((1 - lk) * 100) + '% 0 0 0)';
 
-    /* warm hairline opens under the word */
-    endRule.style.width = r1(430 * ease.inOutCubic(tw(t, 25.94, 26.52))) + 'px';
-    endRule.style.opacity = r2(1 - tw(t, 28.4, 29.1));
-
-    var kk = ease.outCubic(tw(t, 26.24, 26.70));
-    endKicker.style.opacity = r2(kk * (1 - tw(t, 28.4, 29.0)));
-    endKicker.style.letterSpacing = r3(lerp(0.60, 0.46, ease.outCubic(tw(t, 26.24, 26.9)))) + 'em';
-
-    var sg = ease.outCubic(tw(t, 26.74, 27.22));
-    endSig.style.opacity = r2(sg * (1 - tw(t, 28.3, 28.9)));
-
-    /* gold light passes across the blue, twice */
+    /* gold light passes across twice */
     var lp = 0, lx = -40;
-    if (t > 26.20 && t < 27.90) { var u = (t - 26.20) / 1.70; lp = Math.sin(u * Math.PI); lx = lerp(-38, 38, u); }
-    else if (t > 28.00 && t < 29.20) { var v = (t - 28.00) / 1.20; lp = Math.sin(v * Math.PI) * 0.7; lx = lerp(-38, 38, v); }
-    endLight.style.opacity = r2(lp * 0.9);
+    if (t > 26.60 && t < 28.10) { var u = (t - 26.60) / 1.50; lp = Math.sin(u * Math.PI); lx = lerp(-40, 40, u); }
+    else if (t > 28.15 && t < 29.25) { var v = (t - 28.15) / 1.10; lp = Math.sin(v * Math.PI) * 0.7; lx = lerp(-40, 40, v); }
+    endLight.style.opacity = r2(lp * 0.85);
     endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
 
-    /* the dark halo goes before the dissolve, so the word never reads as a shadow */
-    endW1.style.textShadow = t > 28.5
-      ? '0 0 0 rgba(0,0,0,0)'
-      : '0 0 58px rgba(245,214,138,.34), 0 12px 34px rgba(0,73,128,.55)';
-
-    /* the lockup keeps pushing in, then dissolves by 30s */
-    var s = 1 + 0.040 * ease.inOutSine(tw(t, 26.10, 29.60));
+    /* the block breathes in, then the whole plate dissolves */
+    var s = 1 + 0.034 * ease.inOutSine(tw(t, 25.40, 29.50));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
-    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 28.86, 29.90)))));
+    setS(endStack, 'opacity', String(r3(c01(1 - tw(t, 29.18, 29.92)))));
   }
 
   /* ======================================================== TRANSITIONS */
-  var flashEl = $('flash'), fadeEl = $('fadeout'), curtain = $('curtain');
+  var flashEl = $('flash'), fadeEl = $('fadeout'), curtain = $('curtain'), endGrade = $('endGrade');
   var sweepEl = $('sweep'), sweepCore = sweepEl.querySelector('.sw-core'), sweepTrail = sweepEl.querySelector('.sw-trail');
 
   var FLASHES = [
     { t: 10.69, a: 1.00, k: 0.070 },
-    { t: 11.60, a: 0.12, k: 0.040 },
-    { t: 12.50, a: 0.12, k: 0.045 },
-    { t: 13.34, a: 0.22, k: 0.045 },
-    { t: 13.82, a: 0.16, k: 0.045 },
-    { t: 14.30, a: 0.18, k: 0.045 },
-    { t: 15.00, a: 0.16, k: 0.040 },
-    { t: 15.64, a: 0.52, k: 0.042 },
-    { t: 16.07, a: 0.12, k: 0.035 },
-    { t: 16.93, a: 0.12, k: 0.035 },
-    { t: 18.22, a: 0.14, k: 0.035 },
-    { t: 19.52, a: 0.12, k: 0.035 },
-    { t: 20.90, a: 0.12, k: 0.035 },
-    { t: 21.33, a: 0.34, k: 0.060 },
-    { t: 23.25, a: 0.16, k: 0.045 },
+    { t: 11.76, a: 0.26, k: 0.038 },
+    { t: 12.66, a: 0.34, k: 0.045 },
+    { t: 13.24, a: 0.42, k: 0.038 },
+    { t: 13.50, a: 0.20, k: 0.040 },
+    { t: 14.04, a: 0.16, k: 0.035 },
+    { t: 14.54, a: 0.28, k: 0.040 },
+    { t: 15.10, a: 0.18, k: 0.035 },
+    { t: 15.43, a: 0.46, k: 0.030 },
+    { t: 15.64, a: 0.62, k: 0.042 },
+    { t: 16.07, a: 0.16, k: 0.035 },
+    { t: 16.50, a: 0.12, k: 0.030 },
+    { t: 16.93, a: 0.14, k: 0.035 },
+    { t: 17.36, a: 0.12, k: 0.030 },
+    { t: 18.22, a: 0.16, k: 0.035 },
+    { t: 18.65, a: 0.12, k: 0.030 },
+    { t: 19.09, a: 0.12, k: 0.030 },
+    { t: 19.52, a: 0.14, k: 0.030 },
+    { t: 20.47, a: 0.14, k: 0.030 },
+    { t: 20.90, a: 0.12, k: 0.030 },
+    { t: 21.33, a: 0.36, k: 0.060 },
+    { t: 23.25, a: 0.18, k: 0.045 },
     { t: 23.68, a: 0.14, k: 0.040 },
     { t: 24.11, a: 0.16, k: 0.040 },
     { t: 24.55, a: 0.24, k: 0.045 },
@@ -852,6 +1047,63 @@
     sweepTrail.style.transform = 'translate3d(' + r2(x - 3) + '%,0,0)';
   }
 
+  /* ---- v4 FX: slits, tone strobe, inverted frames ------------------- */
+  var slitsEl = $('slits');
+  var SLIT_BARS = slitsEl ? Array.prototype.slice.call(slitsEl.querySelectorAll('i')) : [];
+  var toneEl = $('tone');
+
+  function renderSlits(t) {
+    if (!slitsEl) return;
+    var ev = null;
+    for (var i = 0; i < TL.slits.length; i++) {
+      var s = TL.slits[i];
+      var u = t - s.t;
+      if (u >= -0.03 && u <= 0.34) { ev = { s: s, u: u }; break; }
+    }
+    if (!ev) {
+      if (slitsEl.style.visibility !== 'hidden') slitsEl.style.visibility = 'hidden';
+      return;
+    }
+    if (slitsEl.style.visibility !== 'visible') slitsEl.style.visibility = 'visible';
+    var hold = ev.s.hold == null ? 0.05 : ev.s.hold;
+    for (var j = 0; j < SLIT_BARS.length; j++) {
+      var st = (j % 3) * 0.012;
+      var kin = c01((ev.u - st) / 0.055);
+      var kout = c01((ev.u - st - hold) / 0.10);
+      SLIT_BARS[j].style.transform = 'scaleY(' + r3(Math.min(kin, 1 - kout)) + ')';
+    }
+  }
+
+  function renderTone(t) {
+    if (!toneEl) return;
+    var hit = null;
+    for (var i = 0; i < TL.strobes.length; i++) {
+      var s = TL.strobes[i];
+      var u = t - s.t;
+      if (u >= 0 && u <= (s.d || 0.11)) { hit = { s: s, u: u }; break; }
+    }
+    if (!hit) {
+      if (toneEl.__on) { toneEl.style.opacity = '0'; toneEl.__on = 0; }
+      return;
+    }
+    toneEl.__on = 1;
+    toneEl.style.background = hit.s.c;
+    toneEl.style.opacity = r2((hit.s.a || 0.13) * (1 - hit.u / (hit.s.d || 0.11)));
+  }
+
+  function renderInvert(t) {
+    var inv = 0;
+    for (var i = 0; i < TL.inverts.length; i++) {
+      var s = TL.inverts[i];
+      var u = t - s.t;
+      if (u >= 0 && u < (s.d || 0.067)) { inv = 1; break; }
+    }
+    if (planesBox.__inv !== inv) {
+      planesBox.__inv = inv;
+      planesBox.style.filter = inv ? 'invert(1) contrast(1.08)' : 'none';
+    }
+  }
+
   /* optical bed: grain, gate weave, projector flicker, scan */
   var grain = $('grain'), scan = $('scan'), flicker = $('flicker');
   function renderOptics(t) {
@@ -899,6 +1151,11 @@
     renderCurtain(t);
     renderSweep(t);
     renderGate(t);
+    renderSlits(t);
+    renderTone(t);
+    renderInvert(t);
+    renderTypeStage(t);
+    if (endGrade) setS(endGrade, 'opacity', String(r3(ease.inOutSine(tw(t, 24.88, 25.34)))));
 
     if (name === 'A') sceneA(t);
     else if (name === 'B') sceneB(t);
@@ -908,7 +1165,7 @@
 
     renderOptics(t);
     flashEl.style.opacity = flashValue(t).toFixed(3);
-    fadeEl.style.opacity = r2(ease.inOutSine(tw(t, 29.02, 29.94)));
+    fadeEl.style.opacity = r2(ease.inOutSine(tw(t, 29.24, 29.96)));
     applyAudioFade(t);
 
     syncPlanes(playing);
@@ -1212,15 +1469,19 @@
     }
     if (audio) audio.addEventListener('error', function () { goFallback(); });
 
-    /* first paint only needs the first few sources decoded */
-    var soon = [1, 2, 5, 6, 'hook'];
+    /* first paint only needs the first few sources of the montage decoded */
+    var soon = [];
+    for (var ci = 0; ci < CUTS.length && soon.length < 8; ci++) {
+      if (CUTS[ci].t0 < 17.4) soon.push(CUTS[ci].shot);
+    }
     soon.forEach(function (k) {
       var P = PLANES[k];
       if (!P) return;
+      loadPlane(P);
       list.push(new Promise(function (res) {
         if (P.v.readyState >= 1) return res();
         P.v.addEventListener('loadedmetadata', function () { res(); }, { once: true });
-        setTimeout(res, 5000);
+        setTimeout(res, 6000);
       }));
     });
     return Promise.all(list.map(function (p) { return p && p.catch ? p.catch(function () { }) : null; }));
@@ -1232,6 +1493,8 @@
     buildTypeString(TYPED.typo);
     preload().then(function () {
       measureType();
+      measureStage();
+      measureMarq();
       typeCount_apply(0);
       var note = $('preloadNote');
       if (note) note.style.display = 'none';
