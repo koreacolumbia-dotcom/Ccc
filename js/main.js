@@ -866,55 +866,155 @@
      25.00 → 30.00 : the 80-reel wall, which exists nowhere before this
      point, is pulled out and then keeps breathing under a three-line
      lockup. Type sits dead centre; the mark sits at the foot.
+
+     v6.1 — the last three words land like a print hit, not a caption:
+       25.15 / 25.32 / 25.50  each line drops out of scale 1.42 + blur 14
+                              and a hot halo, onto its mark (0.24s), then
+                              settles (0.26s) with a hair of rebound;
+                              no clip-path anywhere on the type
+       25.56                  one anamorphic blue-white flare behind the
+                              type, and a low-end camera kick that moves
+                              the whole ending card as one piece
+       25.62                  the hairline tears out of the centre, hot,
+                              and settles square; a gold light runs it
+       26.14 / 26.34          FINAL SESSION and the mark land heavy
+       30.00                  nothing fades — the frame is held sharp
      =================================================================== */
   var endStack = $('endStack'), endLogo = $('endLogo'), endRule = $('endRule');
   var endYear = $('endYear'), endKicker = $('endKicker'), endLight = $('endLight');
   var endLines = [$('endL1'), $('endL2'), $('endL3')];
+  var endHit = $('endHit'), endHitCore = $('endHitCore'), endHitGlow = $('endHitGlow');
+  var endHitBar = $('endHitBar');
+  var endRuleGlow = $('endRuleGlow'), endRuleHot = $('endRuleHot');
+  var endGradeL = $('endGrade');
+
+  var SLAM_T = [25.15, 25.32, 25.50];      /* the three hits, on the record */
+  var HIT_T = 25.60;                       /* the flare / the kick */
+  /* the resting halo — applied once the line has focused (a shadow under a
+     14px blur is invisible, so it is dropped while the filter is live) */
+  var REST_SHADOW = '0 14px 60px rgba(0,16,36,.72), 0 0 96px rgba(96,190,255,.34), 0 0 34px rgba(226,244,255,.18)';
+
+  /* one damped low-end punch — a kick, not a shake */
+  function endKick(t) {
+    var tau = t - HIT_T;
+    if (tau < 0 || tau > 0.62) return null;
+    var env = Math.exp(-tau / 0.115);
+    return { y: 14 * env * Math.sin(tau * Math.PI * 11), s: 1 + 0.011 * env };
+  }
+  /* the kick moves #planes and #endGrade too, so it is always cleared
+     when the end card is left — a scrub back to 24.00 must not find
+     the montage still shifted */
+  function endReset() {
+    if (!endKick.__on) return;
+    endKick.__on = false;
+    setS(planesBox, 'transform', '');
+    setS(endGradeL, 'transform', '');
+    setS(scE, 'transform', '');
+  }
 
   function sceneE(t) {
-    /* 2026 */
-    var yk = ease.outCubic(tw(t, 25.12, 25.54));
-    endYear.style.opacity = r2(yk);
-    endYear.style.transform = 'translate3d(0,' + r1((1 - yk) * 16) + 'px,0)';
+    /* 2026 — sets a beat before the first word */
+    var yk = ease.outCubic(tw(t, 25.02, 25.30));
+    setS(endYear, 'opacity', r2(c01(tw(t, 25.02, 25.18))));
+    setS(endYear, 'transform', 'translate3d(0,' + r1((1 - yk) * 14) + 'px,0)');
 
-    /* the three lines rise out of their own baseline */
+    /* the light the type catches at the hit — the flare carries it, so the
+       type's own shadow stays a single static pass (a per-frame animated
+       text-shadow would re-raster three 198px lines every frame) */
+
+    /* THE SLAM — 1.42 + blur 14 + a hot halo, dropped onto the mark */
     for (var i = 0; i < 3; i++) {
-      var ti = 25.18 + i * 0.11;
-      var k = ease.outQuint(tw(t, ti, ti + 0.54));
+      var ti = SLAM_T[i];
       var el = endLines[i];
       if (!el) continue;
-      el.style.opacity = r2(c01(tw(t, ti, ti + 0.14)));
-      el.style.clipPath = k >= 0.999 ? 'none' : 'inset(' + r1((1 - k) * 104) + '% 0 0 0)';
-      el.style.transform = 'translate3d(0,' + r1((1 - k) * 30) + 'px,0)';
+      var tau = t - ti;
+      if (tau <= 0) {
+        setS(el, 'opacity', '0');
+        setS(el, 'transform', 'translate3d(0,-14px,0) scale(1.42)');
+        setS(el, 'filter', 'blur(14px)');
+        continue;
+      }
+      var k = ease.outQuint(c01(tau / 0.24));            /* the drop */
+      var sc = lerp(1.42, 0.985, k);                      /* a hair past */
+      if (tau > 0.24) sc = lerp(0.985, 1, ease.outCubic(c01((tau - 0.24) / 0.26)));
+      /* focus follows the whole drop, not the front of it */
+      var bl = 14 * Math.pow(1 - c01(tau / 0.14), 2.0);   /* focus pulls in fast */
+      var live = bl > 0.12;
+
+      setS(el, 'opacity', r2(c01(tau / 0.07)));
+      setS(el, 'transform', 'translate3d(0,' + r1(-14 * (1 - k)) + 'px,0) scale(' + r3(sc) + ')');
+      setS(el, 'filter', live ? 'blur(' + r1(bl) + 'px)' : 'none');
+      setS(el, 'textShadow', live ? 'none' : REST_SHADOW);
     }
 
-    /* the hairline opens from the centre — and stays open */
-    var rk = ease.inOutCubic(tw(t, 25.92, 26.58));
-    endRule.style.transform = 'scaleX(' + r3(rk) + ')';
+    /* the anamorphic hit — one blue-white flare behind the type */
+    var hop = 0, hx = 0.05, hy = 1;
+    if (t > 25.50 && t < 26.10) {
+      var atk = c01((t - 25.50) / 0.06);
+      var dec = Math.exp(-Math.max(0, t - 25.56) / 0.115);
+      var tail = 1 - c01((t - 25.52) / 0.52);
+      hop = c01(atk * (dec * 0.94 + 0.10 * tail));
+      hx = lerp(0.05, 1.32, ease.outExpo(c01((t - 25.52) / 0.34)));
+      hy = lerp(0.55, 1.45, ease.outCubic(c01((t - 25.52) / 0.52)));
+    }
+    setS(endHit, 'opacity', r3(hop));
+    /* nothing of the flare is painted when it is not firing */
+    var hv = hop > 0.002 ? 'visible' : 'hidden';
+    if (endHit.style.visibility !== hv) endHit.style.visibility = hv;
+    setS(endHitCore, 'transform', 'scaleX(' + r3(hx) + ')');
+    setS(endHitBar, 'opacity', r3(c01(hop * 0.92)));
+    setS(endHitBar, 'transform', 'scaleX(' + r3(lerp(0.10, 1.18, ease.outExpo(c01((t - 25.52) / 0.40)))) + ')');
+    setS(endHitGlow, 'opacity', r3(c01(hop * 0.8)));
+    setS(endHitGlow, 'transform',
+      'scale(' + r3(hy) + ',' + r3(lerp(0.55, 1.2, ease.outCubic(c01((t - 25.52) / 0.52)))) + ')');
 
-    /* FINAL SESSION — small, wide, quiet */
-    var kk = ease.outCubic(tw(t, 26.32, 26.88));
-    endKicker.style.opacity = r2(kk);
-    endKicker.style.letterSpacing = r3(lerp(0.88, 0.58, ease.outCubic(tw(t, 26.32, 27.10)))) + 'em';
-    endKicker.style.textIndent = endKicker.style.letterSpacing;
+    /* the hairline tears out of the centre — hot — then settles square */
+    var rx = ease.outQuint(tw(t, 25.62, 26.04));
+    if (t > 26.04 && t < 26.34) rx = 1 + 0.018 * (1 - tw(t, 26.04, 26.34));
+    setS(endRule, 'transform', 'scaleX(' + r3(rx) + ')');
 
-    /* the mark at the foot */
-    var lk = ease.outQuint(tw(t, 26.62, 27.22));
-    endLogo.style.opacity = r2(c01(tw(t, 26.58, 26.98)));
-    endLogo.style.transform = 'translate3d(0,' + r1((1 - lk) * 18) + 'px,0)';
-    endLogo.style.clipPath = 'inset(' + r1((1 - lk) * 100) + '% 0 0 0)';
-
-    /* gold light passes across twice */
+    /* gold light passes across twice — stronger now, and it runs the rule */
     var lp = 0, lx = -40;
-    if (t > 26.60 && t < 28.10) { var u = (t - 26.60) / 1.50; lp = Math.sin(u * Math.PI); lx = lerp(-40, 40, u); }
-    else if (t > 28.15 && t < 29.25) { var v = (t - 28.15) / 1.10; lp = Math.sin(v * Math.PI) * 0.7; lx = lerp(-40, 40, v); }
-    endLight.style.opacity = r2(lp * 0.85);
-    endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
+    if (t > 26.44 && t < 28.00) { var u = (t - 26.44) / 1.56; lp = Math.sin(u * Math.PI); lx = lerp(-40, 40, u); }
+    else if (t > 28.10 && t < 29.30) { var v = (t - 28.10) / 1.20; lp = Math.sin(v * Math.PI) * 0.78; lx = lerp(-40, 40, v); }
+    setS(endLight, 'opacity', r2(lp));
+    setS(endLight, 'transform', 'translate3d(' + r1(lx) + '%,0,0)');
 
-    /* the block breathes in — and holds. The end card never dissolves. */
-    var s = 1 + 0.034 * ease.inOutSine(tw(t, 25.40, 29.50));
+    /* the rule's own burst, then a lit line that stays — plus the gold
+       running along it during the two passes */
+    var rg = t < 25.62 ? 0 : Math.exp(-(t - 25.62) / 0.34);
+    var rbase = 0.44 * c01(tw(t, 25.70, 26.10));
+    setS(endRuleGlow, 'opacity', r3(c01(rg * 0.95 + rbase + lp * 0.40)));
+    setS(endRuleHot, 'opacity', r3(c01(lp * 0.95)));
+    setS(endRuleHot, 'transform', 'translate3d(' + r1(lx * 8.5) + 'px,0,0) scaleX(' + r3(lerp(0.6, 1, c01(lp))) + ')');
+
+    /* FINAL SESSION — lands heavy, then widens */
+    var kk = ease.outQuint(tw(t, 26.14, 26.62));
+    setS(endKicker, 'opacity', r2(c01(tw(t, 26.14, 26.42))));
+    setS(endKicker, 'transform', 'translate3d(0,' + r1((1 - kk) * 10) + 'px,0)');
+    var kls = r3(lerp(0.92, 0.58, kk));
+    setS(endKicker, 'letterSpacing', kls + 'em');
+    setS(endKicker, 'textIndent', kls + 'em');
+
+    /* the mark at the foot — lands with weight, no clip */
+    var lk = ease.outQuint(tw(t, 26.34, 26.94));
+    setS(endLogo, 'opacity', r2(c01(tw(t, 26.34, 26.62))));
+    setS(endLogo, 'transform', 'translate3d(0,' + r1((1 - lk) * 14) + 'px,0) scale(' + r3(lerp(1.14, 1, lk)) + ')');
+
+    /* the low-end punch — the end card (type, scrim, flare, mark) kicks as
+       one piece; the wall behind it is left still so the plate never has to
+       re-composite while it is already being pulled out */
+    var kick = endKick(t);
+    if (kick) {
+      setS(scE, 'transform', 'translate3d(0,' + r1(kick.y) + 'px,0) scale(' + r3(kick.s) + ')');
+      endKick.__on = true;
+    } else {
+      endReset();
+    }
+
+    /* the block breathes in after the hit — and holds. Never dissolves. */
+    var s = 1 + 0.030 * ease.inOutSine(tw(t, 25.90, 29.60));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
-    setS(endStack, 'opacity', '1');
   }
 
   /* ======================================================== TRANSITIONS */
@@ -933,7 +1033,8 @@
     { t: 15.64, a: 0.52, k: 0.045 },
     { t: 21.33, a: 0.24, k: 0.060 },
     { t: 23.00, a: 0.34, k: 0.060 },
-    { t: 25.00, a: 0.74, k: 0.085 }
+    { t: 25.00, a: 0.74, k: 0.085 },
+    { t: 25.58, a: 0.15, k: 0.048 }
   ];
 
   function flashValue(t) {
@@ -1083,6 +1184,7 @@
     scB.classList.toggle('on', name === 'B');
     scC.classList.toggle('on', name === 'C');
     scE.classList.toggle('on', name === 'E');
+    if (name !== 'E') endReset();
   }
 
   function render(t) {

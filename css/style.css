@@ -614,8 +614,31 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 .end-light{
   position:absolute;inset:-50%;z-index:2;pointer-events:none;opacity:0;
-  background:linear-gradient(104deg,rgba(255,233,186,0) 42%,rgba(255,236,190,.20) 50%,rgba(255,233,186,0) 58%);
+  background:linear-gradient(104deg,rgba(255,233,186,0) 40%,rgba(255,240,198,.26) 50%,rgba(255,233,186,0) 60%);
   filter:blur(18px);will-change:transform,opacity;
+}
+
+/* ---- 25.56  the anamorphic hit : one blue-white flare behind the type ---- */
+.end-hit{
+  position:absolute;left:50%;top:50%;width:2000px;height:440px;
+  margin:-220px 0 0 -1000px;z-index:2;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,255,255,.94) 0%,rgba(170,220,255,.60) 22%,rgba(0,120,214,.33) 50%,rgba(0,86,170,0) 78%);
+  filter:blur(3px);visibility:hidden;will-change:transform,opacity;
+}
+.end-hit i{position:absolute;display:block;pointer-events:none}
+.end-hit .eh-glow{left:0;top:0;right:0;bottom:0;opacity:0;
+  background:radial-gradient(closest-side,rgba(255,255,255,.88) 0%,rgba(160,216,255,.44) 30%,rgba(0,114,206,0) 72%);
+  filter:blur(14px);will-change:transform,opacity;}
+.end-hit .eh-bar{
+  left:-140px;right:-140px;top:50%;height:110px;margin-top:-55px;opacity:0;
+  background:linear-gradient(90deg,rgba(0,60,130,0) 0%,rgba(96,176,255,.34) 20%,rgba(196,232,255,.62) 50%,rgba(96,176,255,.34) 80%,rgba(0,60,130,0) 100%);
+  filter:blur(10px);transform-origin:center center;will-change:transform,opacity;
+}
+.end-hit .eh-core{
+  left:-320px;right:-320px;top:50%;height:4px;margin-top:-2px;
+  background:linear-gradient(90deg,rgba(0,60,130,0) 0%,rgba(120,190,255,.38) 12%,rgba(226,246,255,.98) 36%,#fff 50%,rgba(226,246,255,.98) 64%,rgba(120,190,255,.38) 88%,rgba(0,60,130,0) 100%);
+  box-shadow:0 0 26px rgba(170,220,255,.95), 0 0 70px rgba(96,176,255,.62);
+  transform:scaleX(.05);transform-origin:center center;will-change:transform;
 }
 .end-inner{
   position:absolute;left:0;top:0;width:1920px;height:1080px;z-index:3;
@@ -632,18 +655,32 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   display:block;font-family:'GerTT';font-weight:700;
   font-size:198px;line-height:1.02;letter-spacing:-.014em;
   color:#fff;white-space:nowrap;opacity:0;text-align:center;
-  text-shadow:0 14px 60px rgba(0,16,36,.72), 0 0 90px rgba(0,110,200,.28);
-  will-change:clip-path,transform,opacity;
+  text-shadow:0 14px 60px rgba(0,16,36,.72), 0 0 96px rgba(96,190,255,.34), 0 0 34px rgba(226,244,255,.18);
+  transform-origin:50% 52%;backface-visibility:hidden;
+  will-change:transform,opacity,filter;
 }
 .end-rule{
-  width:680px;height:1px;margin:46px 0 0;box-shadow:0 0 12px rgba(120,190,255,.35);
+  position:relative;width:680px;height:1px;margin:46px 0 0;
   background:linear-gradient(90deg,rgba(0,114,206,0) 0%,#4FA8EA 20%,#FFFFFF 50%,#FFE2A1 80%,rgba(255,226,161,0) 100%);
+  box-shadow:0 0 16px rgba(130,196,255,.55), 0 0 46px rgba(90,170,255,.32);
   transform:scaleX(0);transform-origin:center center;will-change:transform;
+}
+.end-rule i{position:absolute;display:block;pointer-events:none}
+.end-rule .er-glow{
+  left:-3%;right:-3%;top:-8px;height:17px;opacity:0;
+  background:linear-gradient(90deg,rgba(0,114,206,0) 0%,rgba(120,190,255,.62) 18%,#fff 50%,rgba(255,226,161,.66) 82%,rgba(255,226,161,0) 100%);
+  filter:blur(9px);will-change:opacity;
+}
+.end-rule .er-hot{
+  left:50%;top:-1.5px;width:300px;height:4px;margin-left:-150px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,236,190,0) 0%,rgba(255,248,225,.96) 50%,rgba(255,236,190,0) 100%);
+  filter:blur(2.5px);transform:translate3d(0,0,0) scaleX(.6);
+  will-change:transform,opacity;
 }
 .end-kicker{
   margin-top:28px;font-family:'InterV';font-size:12px;font-weight:600;
   letter-spacing:.58em;color:rgba(255,255,255,.94);opacity:0;text-indent:.58em;
-  text-shadow:0 2px 20px rgba(0,24,50,.9);
+  text-shadow:0 2px 20px rgba(0,24,50,.9);will-change:transform,opacity;
 }
 .end-logo-wrap{
   position:absolute;left:0;bottom:72px;width:1920px;z-index:3;
