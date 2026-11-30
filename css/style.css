@@ -238,11 +238,12 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .g-l{left:0;top:0;width:960px;height:1080px}
 .g-r{right:0;top:0;width:960px;height:1080px}
 .g-flare{
-  position:absolute;left:50%;top:50%;width:1920px;height:2px;
-  margin:-1px 0 0 -960px;
-  background:linear-gradient(90deg,rgba(79,168,234,0) 0%,rgba(79,168,234,.0) 8%,rgba(160,215,255,.9) 34%,#fff 50%,rgba(160,215,255,.9) 66%,rgba(79,168,234,0) 92%,rgba(79,168,234,0) 100%);
+  position:absolute;left:50%;top:50%;width:1920px;height:3px;
+  margin:-1.5px 0 0 -960px;
+  background:linear-gradient(90deg,rgba(79,168,234,0) 0%,rgba(120,190,255,.15) 14%,rgba(190,230,255,.95) 34%,#fff 50%,rgba(190,230,255,.95) 66%,rgba(120,190,255,.15) 86%,rgba(79,168,234,0) 100%);
+  box-shadow:0 0 28px rgba(140,200,255,.75), 0 0 70px rgba(90,170,255,.45);
   transform:scaleX(0);opacity:0;will-change:transform,opacity;
-  filter:blur(.4px);
+  filter:blur(.3px);
 }
 .g-edge{position:absolute;left:0;width:1920px;height:1px;background:rgba(255,255,255,.45);opacity:0}
 .g-edge-t{top:540px}
