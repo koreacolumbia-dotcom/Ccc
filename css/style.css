@@ -325,46 +325,47 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .b-br{right:96px;bottom:74px}
 #sc-drop .eyebrow{color:rgba(255,255,255,.55);text-shadow:0 1px 18px rgba(0,0,0,.85)}
 
-/* ---- 10.69  poster lockup ------------------------------------------- */
+/* ---- 10.69  poster lockup — centred -------------------------------- */
 .b-lock{
-  position:absolute;left:96px;bottom:186px;width:1200px;display:none;
-  will-change:transform,opacity,filter,clip-path;
+  position:absolute;inset:0;display:none;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;
+  will-change:transform,opacity,filter;
 }
 .bl-brand{
-  font-family:'GerTT';font-weight:700;font-size:24px;line-height:1;
-  letter-spacing:.5em;color:#4FA8EA;opacity:0;margin-bottom:20px;
+  font-family:'GerTT';font-weight:700;font-size:22px;line-height:1;
+  letter-spacing:.52em;text-indent:.52em;color:#4FA8EA;opacity:0;margin-bottom:38px;
   text-shadow:0 2px 24px rgba(0,20,50,.7);
 }
 .bl-name{
-  font-family:'GerTT';font-weight:700;font-size:158px;line-height:.84;
-  letter-spacing:-.016em;color:#fff;white-space:nowrap;display:block;
+  font-family:'GerTT';font-weight:700;font-size:214px;line-height:.92;
+  letter-spacing:-.014em;color:#fff;white-space:nowrap;display:block;
   text-shadow:0 8px 46px rgba(0,0,0,.62);
 }
-.bl-name2{margin-top:-4px}
+.bl-name2{margin-top:-.02em}
 .bl-name .ch{display:inline-block;will-change:transform,opacity}
 .bl-rule{
-  width:580px;height:2px;margin:36px 0 0;
-  background:linear-gradient(90deg,#0072CE 0%,#4FA8EA 62%,rgba(79,168,234,0) 100%);
-  transform:scaleX(0);transform-origin:left;
+  width:420px;height:2px;margin:44px 0 0;
+  background:linear-gradient(90deg,rgba(0,114,206,0) 0%,#0072CE 22%,#4FA8EA 78%,rgba(79,168,234,0) 100%);
+  transform:scaleX(0);transform-origin:center center;
   box-shadow:0 0 16px rgba(0,114,206,.5);
 }
 .bl-sub{
-  margin-top:24px;font-family:'InterV';font-size:11px;font-weight:600;
-  letter-spacing:.34em;color:rgba(255,255,255,.66);opacity:0;
+  margin-top:26px;font-family:'InterV';font-size:11px;font-weight:600;
+  letter-spacing:.34em;text-indent:.34em;color:rgba(255,255,255,.66);opacity:0;
   text-shadow:0 1px 14px rgba(0,0,0,.7);
 }
 
-/* ---- 11.76  the wordmark, cropped by the frame ---------------------- */
+/* ---- 11.76  one wordmark line through the centre -------------------- */
 .b-crop{position:absolute;inset:0;display:none;overflow:hidden}
 .bc-ghost{
-  position:absolute;left:-2%;top:11%;white-space:nowrap;
-  font-family:'GerTT';font-weight:700;font-size:210px;line-height:.9;letter-spacing:.015em;
-  color:transparent;-webkit-text-stroke:1.5px rgba(160,200,240,.22);will-change:transform;
+  position:absolute;left:50%;top:190px;transform:translateX(-50%);white-space:nowrap;
+  font-family:'GerTT';font-weight:700;font-size:104px;line-height:1.12;letter-spacing:.02em;
+  color:transparent;-webkit-text-stroke:1.4px rgba(160,200,240,.20);will-change:transform,opacity;
 }
 .bc-word{
-  position:absolute;left:-4%;top:52%;white-space:nowrap;
-  font-family:'GerTT';font-weight:700;font-size:600px;line-height:.8;letter-spacing:-.035em;
-  color:#fff;will-change:transform;
+  position:absolute;left:0;top:calc(50% + 24px);transform:translateY(-50%);width:1920px;text-align:center;
+  white-space:nowrap;font-family:'GerTT';font-weight:700;font-size:232px;line-height:1.06;
+  letter-spacing:-.018em;color:#fff;will-change:transform,opacity,clip-path;
   text-shadow:0 12px 90px rgba(0,0,0,.55);
 }
 
@@ -372,50 +373,53 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .b-stack{position:absolute;inset:0;display:none}
 .bs-field{
   position:absolute;left:0;top:288px;width:1920px;height:552px;
-  background:#0072CE;transform:scaleX(0);transform-origin:left center;
+  background:#0072CE;transform:scaleX(0);transform-origin:center center;
   will-change:transform;box-shadow:0 0 90px rgba(0,114,206,.45);
 }
 .bs-row{
-  position:absolute;left:96px;width:1728px;display:flex;align-items:baseline;gap:40px;
+  position:absolute;left:0;width:1920px;display:flex;justify-content:center;align-items:baseline;
   opacity:0;will-change:transform,opacity;
 }
 .bs-row i{
-  font-family:'InterV';font-size:11px;font-weight:700;letter-spacing:.3em;
-  color:rgba(255,255,255,.62);font-style:normal;
+  position:absolute;left:96px;top:18px;
+  font-family:'InterV';font-size:10px;font-weight:700;letter-spacing:.3em;
+  color:rgba(255,255,255,.55);font-style:normal;
 }
 .bs-row span{
-  font-family:'GerTT';font-weight:700;font-size:176px;line-height:1;letter-spacing:-.012em;
+  font-family:'GerTT';font-weight:700;font-size:172px;line-height:1.02;letter-spacing:-.012em;
   color:#fff;white-space:nowrap;
 }
 .bs-row.r2 span{color:transparent;-webkit-text-stroke:2px #fff}
-#bs1{top:298px}
+#bs1{top:296px}
 #bs2{top:474px}
-#bs3{top:650px}
+#bs3{top:652px}
 .b-stack.inv .bs-field{background:#F2F1EC}
 .b-stack.inv .bs-row span{color:#0072CE}
 .b-stack.inv .bs-row.r2 span{color:transparent;-webkit-text-stroke:2px #0072CE}
-.b-stack.inv .bs-row i{color:rgba(0,60,110,.6)}
+.b-stack.inv .bs-row i{color:rgba(0,60,110,.55)}
 
-/* ---- 13.50  the name, repeated across the frame -------------------- */
+/* ---- 13.50  the name, repeated — four centred lines ----------------- */
 .b-marq{position:absolute;inset:0;display:none;overflow:hidden}
 .bm-row{
-  position:absolute;left:0;white-space:nowrap;
-  font-family:'GerTT';font-weight:700;font-size:124px;line-height:1;letter-spacing:-.008em;
-  color:#fff;will-change:transform;
+  position:absolute;left:0;width:1920px;text-align:center;white-space:nowrap;
+  font-family:'GerTT';font-weight:700;line-height:1.06;letter-spacing:-.006em;
+  color:#fff;will-change:transform,opacity;
 }
-.bm-row span{padding-right:.22em}
-.bm-row em{font-style:normal;color:#0072CE;padding-right:.22em}
-#bm1{top:236px}
-#bm2{top:418px;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.85)}
-#bm3{top:614px}
-#bm4{top:790px;color:transparent;-webkit-text-stroke:1.5px rgba(79,168,234,.55)}
+#bm1{top:284px;font-size:114px;color:rgba(255,255,255,.92)}
+#bm2{top:422px;font-size:132px;color:transparent;-webkit-text-stroke:1.4px rgba(255,255,255,.80)}
+#bm3{top:584px;font-size:114px;color:rgba(255,255,255,.70)}
+#bm4{top:724px;font-size:92px;color:transparent;-webkit-text-stroke:1.3px rgba(79,168,234,.72)}
 
 /* ---- 14.54  full bleed, condensed into the flash ------------------- */
 .b-final{position:absolute;inset:0;display:none;overflow:hidden}
-.bf-inner{position:absolute;left:96px;top:50%;transform:translateY(-50%);will-change:transform}
+.bf-inner{
+  position:absolute;inset:0;width:1920px;height:1080px;padding-top:56px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  will-change:transform;
+}
 .bf-inner span{
-  display:block;font-family:'GerTT';font-weight:700;font-size:330px;line-height:.84;
-  letter-spacing:-.025em;color:#fff;white-space:nowrap;
+  display:block;font-family:'GerTT';font-weight:700;font-size:276px;line-height:1.05;
+  letter-spacing:-.022em;color:#fff;white-space:nowrap;text-align:center;
   text-shadow:0 10px 70px rgba(0,0,0,.45);
 }
 /* ================= C. FIELD — TONE FLIP SHOWCASE ================= */
@@ -570,8 +574,8 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .end-name{display:flex;flex-direction:column;align-items:center;margin:0}
 .end-name span{
   display:block;font-family:'GerTT';font-weight:700;
-  font-size:198px;line-height:.93;letter-spacing:-.014em;
-  color:#fff;white-space:nowrap;opacity:0;
+  font-size:198px;line-height:1.02;letter-spacing:-.014em;
+  color:#fff;white-space:nowrap;opacity:0;text-align:center;
   text-shadow:0 14px 60px rgba(0,16,36,.72), 0 0 90px rgba(0,110,200,.28);
   will-change:clip-path,transform,opacity;
 }
@@ -602,9 +606,9 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   will-change:transform;visibility:hidden;pointer-events:none;
 }
 
-/* venetian slits — the cut arrives in seven hard bands */
+/* venetian slits — the cut arrives in seven soft bands */
 .slits{position:absolute;inset:0;z-index:39;pointer-events:none;display:flex;visibility:hidden}
-.slits i{flex:1 1 0;display:block;background:#0072CE;transform:scaleY(0);transform-origin:top center;will-change:transform}
+.slits i{flex:1 1 0;display:block;background:#0072CE;transform:scaleY(0);transform-origin:top center;will-change:transform;opacity:.92}
 .slits i:nth-child(even){background:#040506;transform-origin:bottom center}
 
 /* colour-temperature strobe on a cut boundary */

@@ -660,9 +660,9 @@
   var bfRows = bfInner ? Array.prototype.slice.call(bfInner.children) : [];
   var bTagL = $('bTagL'), bTagR = $('bTagR'), bTagBR = $('bTagBR'), bTC = $('bTC');
 
-  function show(el, on) {
+  function show(el, on, disp) {
     if (!el) return;
-    var d = on ? 'block' : 'none';
+    var d = on ? (disp || 'block') : 'none';
     if (el.__d !== d) { el.__d = d; el.style.display = d; }
   }
 
@@ -689,26 +689,12 @@
     el.style.transform = 'translate3d(0,' + r1((1 - a) * 10 - b * 10) + 'px,0)';
   }
 
-  /* the repeat rows: six copies of the name, measured for a seamless loop */
+  /* the repeat rows: four centred copies of the name */
   (function buildMarq() {
-    var html = '';
-    for (var k = 0; k < 6; k++) html += '<span>COLUMBIA CREATOR CREW</span><em>\u2014</em>';
     for (var i = 0; i < bmRows.length; i++) {
-      if (!bmRows[i]) continue;
-      bmRows[i].innerHTML = html;
-      bmRows[i].__unit = 0;
+      if (bmRows[i]) bmRows[i].textContent = 'COLUMBIA CREATOR CREW';
     }
   })();
-
-  function measureMarq() {
-    for (var i = 0; i < bmRows.length; i++) {
-      var r = bmRows[i];
-      if (r && r.children.length > 1) {
-        r.__unit = r.children[0].getBoundingClientRect().width +
-                   r.children[1].getBoundingClientRect().width;
-      }
-    }
-  }
 
   function sceneB(t) {
     /* corner labels — gone before the tone flip */
@@ -718,13 +704,15 @@
 
     var p = punch(t);
 
-    /* ---------------- 01 · 10.69 the poster lockup ---------------- */
+    /* ---------------- 01 · 10.69 the poster lockup, centred -------- */
     var lockOn = t >= 10.66 && t < 11.96;
-    show(bLock, lockOn);
+    show(bLock, lockOn, 'flex');
     if (lockOn) {
       var bk = ease.outCubic(tw(t, 10.70, 11.02));
       bBrand.style.opacity = r2(bk);
-      bBrand.style.letterSpacing = r3(lerp(0.64, 0.46, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
+      var ls = r3(lerp(0.72, 0.52, ease.outCubic(tw(t, 10.70, 11.54)))) + 'em';
+      bBrand.style.letterSpacing = ls;
+      bBrand.style.textIndent = ls;
       slam(bChars1, t, 10.74, 0.017, 0.26);
       slam(bChars2, t, 10.88, 0.019, 0.26);
 
@@ -734,67 +722,62 @@
       bSub2.style.opacity = r2(sk);
       bSub2.style.transform = 'translate3d(0,' + r1((1 - sk) * 9) + 'px,0)';
 
-      /* 11.81 — pulled up and out, hard */
+      /* 11.81 — the block lifts off the centre of the frame, hard */
       var ex = ease.inCubic(tw(t, 11.74, 11.94));
       bLock.style.opacity = r2(1 - ex);
       bLock.style.filter = ex > 0.004 ? 'blur(' + r2(ex * 14) + 'px)' : 'none';
-      bLock.style.clipPath = 'inset(0 0 ' + r1(ex * 62) + '% 0)';
-      bLock.style.transform = 'translate3d(0,' + r1(-ex * 96) + 'px,0) scale(' + r3(1 + p * 0.022) + ')';
-      bLock.style.transformOrigin = '50% 70%';
+      bLock.style.transform = 'scale(' + r3(1 + ex * 0.10 + p * 0.012) + ')';
     }
 
-    /* ---------------- 02 · 11.81 the wordmark, cropped ---------------- */
+    /* ---------------- 02 · 11.81 one wordmark line ---------------- */
     var cropOn = t >= 11.76 && t < 12.82;
     show(bCrop, cropOn);
     if (cropOn) {
-      var ca = ease.outQuint(tw(t, 11.78, 12.08));
-      var cz = 1 + 0.09 * ease.inOutSine(tw(t, 11.78, 12.72));
-      bcWord.style.transform = 'translate3d(' + r1(-150 + 300 * (1 - ca)) + 'px,-50%,0) scale(' +
-        r3(cz * (1 + 0.18 * (1 - ca))) + ')';
-      bcWord.style.opacity = r2(c01(tw(t, 11.78, 11.86)));
-      bcGhost.style.transform = 'translate3d(' + r1(80 - (t - 11.76) * 170) + 'px,0,0)';
-      bcGhost.style.opacity = r2(0.9 * c01(tw(t, 11.80, 12.08)));
-      /* 12.69 — the frame wipes up into the blue field */
+      var ca = ease.outQuint(tw(t, 11.78, 12.06));
+      var cz = 1 + 0.05 * ease.inOutSine(tw(t, 11.78, 12.72));
+      /* the line opens out of the centre of the frame, left and right */
+      var side = (1 - ca) * 46;
+      /* 12.69 — and wipes away upward into the blue field */
       var cx = ease.inCubic(tw(t, 12.64, 12.82));
-      bcWord.style.clipPath = 'inset(0 0 ' + r1(cx * 100) + '% 0)';
-      bcGhost.style.clipPath = 'inset(' + r1(cx * 100) + '% 0 0 0)';
+      bcWord.style.transform = 'translateY(-50%) scale(' + r3(cz * (1 + 0.09 * (1 - ca))) + ')';
+      bcWord.style.opacity = r2(c01(tw(t, 11.78, 11.86)) * (1 - cx));
+      bcWord.style.clipPath = 'inset(' + r1(cx * 100) + '% ' + r1(side) + '% 0 ' + r1(side) + '%)';
+      bcGhost.style.opacity = r2(0.85 * c01(tw(t, 11.80, 12.08)) * (1 - cx));
+      bcGhost.style.transform = 'translateX(-50%) translate3d(0,' + r1((t - 11.76) * -8) + 'px,0)';
+      bcGhost.style.clipPath = cx > 0.01 ? 'inset(' + r1(cx * 100) + '% 0 0 0)' : 'none';
     }
 
     /* ---------------- 03 · 12.69 three lines on a blue field -------- */
     var stackOn = t >= 12.62 && t < 13.50;
     show(bStack, stackOn);
     if (stackOn) {
-      var fa = ease.inOutCubic(tw(t, 12.62, 12.78));
+      var fa = ease.inOutCubic(tw(t, 12.62, 12.82));
       bsField.style.transform = 'scaleX(' + r3(fa) + ')';
       for (var i = 0; i < 3; i++) {
         var row = bsRows[i];
         var ti = 12.69 + i * 0.25;
         var kin = ease.outQuint(tw(t, ti, ti + 0.28));
         row.style.opacity = r2(c01(kin * 2));
-        row.style.transform = 'translate3d(' + r1((1 - kin) * -300) + 'px,0,0)';
+        row.style.transform = 'translate3d(0,' + r1((1 - kin) * 40) + 'px,0)';
       }
       /* 13.26 — the field flips: white plate, Columbia blue type */
       var inv = t >= 13.26;
       if (bStack.__inv !== inv) { bStack.__inv = inv; bStack.classList.toggle('inv', inv); }
     }
 
-    /* ---------------- 04 · 13.55 the name, repeated ---------------- */
+    /* ---------------- 04 · 13.50 the name, repeated ---------------- */
     var marqOn = t >= 13.50 && t < 14.58;
     show(bMarq, marqOn);
     if (marqOn) {
-      var q = Math.floor(t * 12) / 12;                  /* 12fps held */
-      for (var j = 0; j < 3; j++) {
+      var q = Math.floor(t * 12) / 12;              /* 12fps held */
+      for (var j = 0; j < bmRows.length; j++) {
         var el = bmRows[j];
         if (!el) continue;
-        var u = el.__unit || 900;
-        var spd = [980, 620, 1240, 840][j];
-        var off = (q * spd) % u;
-        var x = (j === 1 || j === 3) ? (off - u) : (-off);
-        var kin2 = ease.outCubic(tw(t, 13.50 + j * 0.012, 13.58 + j * 0.012));
+        var kin2 = ease.outCubic(tw(t, 13.44 + j * 0.015, 13.52 + j * 0.015));
         var kout2 = ease.inCubic(tw(t, 14.42, 14.56));
-        el.style.opacity = r2(1 - kout2);
-        el.style.transform = 'translate3d(' + r2(x) + 'px,' +
-          r1((1 - kin2) * (j === 1 ? 34 : -34)) + 'px,0)';
+        var ph = Math.sin(q * 3.0 + j * 1.15);
+        el.style.opacity = r2(kin2 * (1 - kout2) * (1 - kout2 * 0.2));
+        el.style.transform = 'translate3d(0,' + r1((1 - kin2) * (j % 2 ? 22 : -22) + ph * 2.5) + 'px,0)';
       }
     }
 
@@ -803,15 +786,15 @@
     show(bFinal, finalOn);
     if (finalOn) {
       var cond = ease.inOutCubic(tw(t, 15.10, 15.44));
-      var pb = 1 + p * 0.012;
-      bfInner.style.transform = 'translate3d(' + r1(-cond * 46) + 'px,-50%,0) scale(' +
-        r3(pb * (1 - cond * 0.11)) + ',' + r3(pb * (1 + cond * 0.02)) + ')';
+      var pb = 1 + p * 0.010;
+      bfInner.style.transform = 'translate3d(0,' + r1(-cond * 20) + 'px,0) scale(' +
+        r3(pb * (1 - cond * 0.10)) + ',' + r3(pb * (1 + cond * 0.02)) + ')';
       for (var m = 0; m < 3; m++) {
-        var ft = 14.56 + m * 0.10;
-        var fk = ease.outQuint(tw(t, ft, ft + 0.26));
+        var ft = 14.56 + m * 0.015;
+        var fk = ease.outQuint(tw(t, ft, ft + 0.22));
         var fo2 = ease.inCubic(tw(t, 15.48, 15.64));
-        bfRows[m].style.clipPath = 'inset(0 ' + r1((1 - fk) * 100) + '% 0 0)';
-        bfRows[m].style.transform = 'translate3d(' + r1((1 - fk) * -90) + 'px,0,0)';
+        bfRows[m].style.clipPath = fk >= 0.999 ? 'none' : 'inset(0 ' + r1((1 - fk) * 100) + '% 0 0)';
+        bfRows[m].style.transform = 'translate3d(' + r1((1 - fk) * -60) + 'px,0,0)';
         bfRows[m].style.opacity = r2(1 - fo2);
       }
     }
@@ -825,8 +808,8 @@
   var chs = [$('ch1'), $('ch2'), $('ch3'), $('ch4')];
   var CH = [
     { t0: 15.64, t1: 17.36 },
-    { t0: 17.36, t1: 18.65 },
-    { t0: 18.65, t1: 20.47 },
+    { t0: 17.36, t1: 19.09 },
+    { t0: 19.09, t1: 20.47 },
     { t0: 20.47, t1: 21.33 }
   ];
 
@@ -922,7 +905,7 @@
       var el = endLines[i];
       if (!el) continue;
       el.style.opacity = r2(c01(tw(t, ti, ti + 0.14)));
-      el.style.clipPath = 'inset(' + r1((1 - k) * 104) + '% 0 0 0)';
+      el.style.clipPath = k >= 0.999 ? 'none' : 'inset(' + r1((1 - k) * 104) + '% 0 0 0)';
       el.style.transform = 'translate3d(0,' + r1((1 - k) * 30) + 'px,0)';
     }
 
@@ -961,31 +944,16 @@
 
   var FLASHES = [
     { t: 10.69, a: 1.00, k: 0.070 },
-    { t: 11.76, a: 0.26, k: 0.038 },
-    { t: 12.66, a: 0.34, k: 0.045 },
-    { t: 13.24, a: 0.42, k: 0.038 },
-    { t: 13.50, a: 0.20, k: 0.040 },
-    { t: 14.04, a: 0.16, k: 0.035 },
-    { t: 14.54, a: 0.28, k: 0.040 },
-    { t: 15.10, a: 0.18, k: 0.035 },
-    { t: 15.43, a: 0.46, k: 0.030 },
-    { t: 15.64, a: 0.62, k: 0.042 },
-    { t: 16.07, a: 0.16, k: 0.035 },
-    { t: 16.50, a: 0.12, k: 0.030 },
-    { t: 16.93, a: 0.14, k: 0.035 },
-    { t: 17.36, a: 0.12, k: 0.030 },
-    { t: 18.22, a: 0.16, k: 0.035 },
-    { t: 18.65, a: 0.12, k: 0.030 },
-    { t: 19.09, a: 0.12, k: 0.030 },
-    { t: 19.52, a: 0.14, k: 0.030 },
-    { t: 20.47, a: 0.14, k: 0.030 },
-    { t: 20.90, a: 0.12, k: 0.030 },
-    { t: 21.33, a: 0.36, k: 0.060 },
-    { t: 23.25, a: 0.18, k: 0.045 },
-    { t: 23.68, a: 0.14, k: 0.040 },
-    { t: 24.11, a: 0.16, k: 0.040 },
-    { t: 24.55, a: 0.24, k: 0.045 },
-    { t: 25.00, a: 0.62, k: 0.070 }
+    { t: 11.76, a: 0.20, k: 0.038 },
+    { t: 12.66, a: 0.26, k: 0.045 },
+    { t: 13.24, a: 0.30, k: 0.038 },
+    { t: 13.50, a: 0.14, k: 0.040 },
+    { t: 14.54, a: 0.20, k: 0.040 },
+    { t: 15.10, a: 0.12, k: 0.035 },
+    { t: 15.43, a: 0.34, k: 0.030 },
+    { t: 15.64, a: 0.52, k: 0.045 },
+    { t: 21.33, a: 0.30, k: 0.060 },
+    { t: 25.00, a: 0.55, k: 0.070 }
   ];
 
   function flashValue(t) {
@@ -1494,7 +1462,6 @@
     preload().then(function () {
       measureType();
       measureStage();
-      measureMarq();
       typeCount_apply(0);
       var note = $('preloadNote');
       if (note) note.style.display = 'none';

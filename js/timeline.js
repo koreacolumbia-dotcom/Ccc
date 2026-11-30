@@ -1,22 +1,24 @@
 /* =====================================================================
-   TIMELINE DATA — single source of truth for the 30s piece  ·  v4
+   TIMELINE DATA — single source of truth for the 30s piece  ·  v5
    Beats were measured from the actual STORM II audio (spectral-flux
    onsets on storm-ii.mp3), so every cut lands on the record.
 
-   v4 rhythm map
+   v5 rhythm map
      0.00 – 10.69   naming history — type only, no footage
-     10.69 – 15.64  the name is set — kinetic typography, still no footage
-                    10.69  poster lockup impact
-                    11.76  giant wordmark crop
-                    12.66  three-line stack / blue-field inversion
-                    13.50  repeat typography (marquee rows)
+     10.69 – 15.64  the name is set — five centred kinetic-type beats
+                    10.69  poster lockup, centred
+                    11.81  one wordmark line through the centre
+                    12.69  three centred lines on a blue field, then inverted
+                    13.50  four centred repeats of the name
                     14.54  full-bleed COLUMBIA CREATOR CREW, condensed
                     15.58  blue curtain → first frame of live footage
-     15.64 – 21.33  tone flip — split-screen showcase, 0.4s cuts
+     15.64 – 21.33  tone flip — seven calm 2/3-up split screens, 0.86s
      21.33 – 23.25  the 80-reel wall, compressed to 1.92s
      23.25 – 25.00  wall × crew cross-cut, 0.43s, climax
      25.00 – 30.00  the wall stays alive under the end lockup
    ===================================================================== */
+var GRADE = 'saturate(.90) contrast(1.05) brightness(.97)';
+
 window.TL = {
   duration: 30.00,
 
@@ -40,8 +42,8 @@ window.TL = {
   /* the kinetic typography beats of the drop — 10.69 → 15.64 */
   kinetic: [
     { t: 10.69, id: 'lock',  label: 'LOCKUP' },
-    { t: 11.76, id: 'crop',  label: 'CROP' },
-    { t: 12.66, id: 'stack', label: 'STACK' },
+    { t: 11.81, id: 'crop',  label: 'WORDMARK' },
+    { t: 12.69, id: 'stack', label: 'STACK' },
     { t: 13.50, id: 'marq',  label: 'REPEAT' },
     { t: 14.54, id: 'final', label: 'CONDENSE' }
   ],
@@ -56,12 +58,12 @@ window.TL = {
 
   /* every cut start inside the montage — drives the on-screen cut counter */
   beats: [
-    15.64, 16.07, 16.50, 16.93, 17.36, 18.22, 18.65, 19.09, 19.52, 19.95,
-    20.47, 20.90, 21.33, 23.25, 23.68, 24.11, 24.55
+    15.64, 16.50, 17.36, 18.22, 19.09, 19.95, 20.90, 21.33,
+    23.25, 23.68, 24.11, 24.55
   ],
 
   /* frame-skip kicks: a 2-frame jump of the whole plate stack */
-  kicks: [15.64, 16.50, 17.36, 18.22, 19.52, 20.47, 21.33, 23.25, 24.11, 25.00],
+  kicks: [15.64, 21.33, 25.00],
 
   /* -------------------------------------------------------------------
      EDIT DECISION LIST
@@ -81,73 +83,49 @@ window.TL = {
      ------------------------------------------------------------------- */
   cuts: [
     /* --- C. TONE FLIP : the crew, cut on the record -----------------
-       19 new sources (shot_25 … shot_46) pulled from the Creator Crew
-       reels, mixed with the house plates. Layout changes every beat so
-       no two neighbouring cuts share a shape.
+       v5 — calmer: seven cuts across 5.7s, each a clean two- or
+       three-up split screen with Columbia blue hairlines, or one
+       full-bleed frame. No strip cuts, no stretch, no stepped push.
+       The 20 new sources (shot_25 … shot_46) still carry the section.
        --------------------------------------------------------------- */
 
-    /* 15.64  three-up — the first frame of live footage explodes ---- */
-    { t0: 15.64, t1: 16.07, shot: 25, r: [0, 0, 640, 1080], rate: .92, push: [1.26, 1.02], fi: 0, fo: 0, z: 11, seam: [640], stretch: [1.16, 1] },
-    { t0: 15.64, t1: 16.07, shot: 45, r: [640, 0, 640, 1080], rate: .92, off: .10, push: [1.02, 1.26], fi: 0, fo: 0, z: 11, seam: [1280] },
-    { t0: 15.64, t1: 16.07, shot: 37, r: [1280, 0, 640, 1080], rate: .92, push: [1.26, 1.02], fi: 0, fo: 0, z: 11 },
+    /* 15.64  three-up — the first frame of live footage ------------ */
+    { t0: 15.64, t1: 16.50, shot: 25, r: [0, 0, 640, 1080], rate: .92, push: [1.06, 1.00], fi: 0, fo: 0, z: 11, seam: [640], grade: GRADE },
+    { t0: 15.64, t1: 16.50, shot: 33, r: [640, 0, 640, 1080], rate: .92, off: .04, push: [1.00, 1.06], fi: 0, fo: 0, z: 11, seam: [1280], grade: GRADE },
+    { t0: 15.64, t1: 16.50, shot: 28, r: [1280, 0, 640, 1080], rate: .92, off: .05, push: [1.06, 1.00], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 16.07  full bleed ------------------------------------------- */
-    { t0: 16.07, t1: 16.50, shot: 29, r: [0, 0, 1920, 1080], rate: .95, off: .18, push: [1.06, 1.18], fi: 0, fo: 0, z: 11, step: 8 },
+    /* 16.50  duo -------------------------------------------------- */
+    { t0: 16.50, t1: 17.36, shot: 29, r: [0, 0, 960, 1080], rate: .95, off: .18, push: [1.04, 1.12], fi: 0, fo: 0, z: 11, seam: [960], grade: GRADE },
+    { t0: 16.50, t1: 17.36, shot: 37, r: [960, 0, 960, 1080], rate: .95, off: .10, push: [1.12, 1.04], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 16.50  four strips ----------------------------------------- */
-    { t0: 16.50, t1: 16.93, shot: 30, r: [0, 0, 480, 1080], rate: .95, off: .10, push: [1.14, 1.02], fi: 0, fo: 0, z: 11, seam: [480] },
-    { t0: 16.50, t1: 16.93, shot: 26, r: [480, 0, 480, 1080], rate: .95, off: .14, push: [1.02, 1.14], fi: 0, fo: 0, z: 11, seam: [960] },
-    { t0: 16.50, t1: 16.93, shot: 33, r: [960, 0, 480, 1080], rate: .95, push: [1.14, 1.02], fi: 0, fo: 0, z: 11, seam: [1440] },
-    { t0: 16.50, t1: 16.93, shot: 44, r: [1440, 0, 480, 1080], rate: .95, off: .08, push: [1.02, 1.14], fi: 0, fo: 0, z: 11 },
+    /* 17.36  full bleed ------------------------------------------ */
+    { t0: 17.36, t1: 18.22, shot: 35, r: [0, 0, 1920, 1080], rate: .95, off: .12, push: [1.05, 1.14], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 16.93  duo, opposed pushes --------------------------------- */
-    { t0: 16.93, t1: 17.36, shot: 28, r: [0, 0, 960, 1080], rate: .98, push: [1.02, 1.16], fi: 0, fo: 0, z: 11, seam: [960], stretch: [1.22, 1] },
-    { t0: 16.93, t1: 17.36, shot: 38, r: [960, 0, 960, 1080], rate: .98, off: .10, push: [1.16, 1.02], fi: 0, fo: 0, z: 11 },
+    /* 18.22  three-up, wide centre -------------------------------- */
+    { t0: 18.22, t1: 19.09, shot: 38, r: [0, 0, 560, 1080], rate: .96, off: .62, push: [1.10, 1.02], fi: 0, fo: 0, z: 11, seam: [560], grade: GRADE },
+    { t0: 18.22, t1: 19.09, shot: 44, r: [560, 0, 800, 1080], rate: .96, off: .95, push: [1.02, 1.10], fi: 0, fo: 0, z: 11, seam: [1360], grade: GRADE },
+    { t0: 18.22, t1: 19.09, shot: 45, r: [1360, 0, 560, 1080], rate: .96, off: .30, push: [1.10, 1.02], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 17.36  long beat — three-up, stepped at 6 ------------------ */
-    { t0: 17.36, t1: 18.22, shot: 31, r: [0, 0, 640, 1080], rate: .88, off: .16, push: [1.20, 1.02], fi: 0, fo: 0, z: 11, seam: [640], step: 6 },
-    { t0: 17.36, t1: 18.22, shot: 39, r: [640, 0, 640, 1080], rate: .88, push: [1.02, 1.20], fi: 0, fo: 0, z: 11, seam: [1280], step: 6 },
-    { t0: 17.36, t1: 18.22, shot: 40, r: [1280, 0, 640, 1080], rate: .88, off: .08, push: [1.20, 1.02], fi: 0, fo: 0, z: 11, step: 6 },
+    /* 19.09  duo -------------------------------------------------- */
+    { t0: 19.09, t1: 19.95, shot: 39, r: [0, 0, 960, 1080], rate: 1.00, off: .10, push: [1.10, 1.02], fi: 0, fo: 0, z: 11, seam: [960], grade: GRADE },
+    { t0: 19.09, t1: 19.95, shot: 12, r: [960, 0, 960, 1080], rate: 1.00, off: 0, push: [1.02, 1.10], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 18.22  wide full bleed ------------------------------------- */
-    { t0: 18.22, t1: 18.65, shot: 35, r: [0, 0, 1920, 1080], rate: .95, off: .12, push: [1.06, 1.16], fi: 0, fo: 0, z: 11 },
+    /* 19.95  full bleed ------------------------------------------ */
+    { t0: 19.95, t1: 20.90, shot: 30, r: [0, 0, 1920, 1080], rate: .95, off: .10, push: [1.05, 1.13], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 18.65  inset: full plate + two crop-marked panels ----------- */
-    { t0: 18.65, t1: 19.09, shot: 34, r: [-40, -30, 2000, 1140], rate: .90, off: .10, push: [1.04, 1.14], fi: 0, fo: 0, dim: .74, z: 11 },
-    { t0: 18.65, t1: 19.09, shot: 27, r: [1276, 0, 324, 1080], rate: 1.00, off: .16, push: [1.16, 1.02], fi: 0, fo: 0, crop: 1, z: 12, seam: [1276], stretch: [.72, 1] },
-    { t0: 18.65, t1: 19.09, shot: 41, r: [1600, 0, 324, 1080], rate: 1.00, off: .05, push: [1.02, 1.16], fi: 0, fo: 0, crop: 1, z: 12, seam: [1600] },
+    /* 20.90  three-up — the last beat before the wall ------------- */
+    { t0: 20.90, t1: 21.33, shot: 45, r: [0, 0, 640, 1080], rate: 1.02, off: .30, push: [1.10, 1.02], fi: 0, fo: 0, z: 11, seam: [640], grade: GRADE },
+    { t0: 20.90, t1: 21.33, shot: 32, r: [640, 0, 640, 1080], rate: 1.02, off: .30, push: [1.02, 1.10], fi: 0, fo: 0, z: 11, seam: [1280], grade: GRADE },
+    { t0: 20.90, t1: 21.33, shot: 27, r: [1280, 0, 640, 1080], rate: 1.02, off: .42, push: [1.10, 1.02], fi: 0, fo: 0, z: 11, grade: GRADE },
 
-    /* 19.09  duo ------------------------------------------------ */
-    { t0: 19.09, t1: 19.52, shot: 36, r: [0, 0, 960, 1080], rate: 1.00, off: .10, push: [1.14, 1.02], fi: 0, fo: 0, z: 11, seam: [960] },
-    { t0: 19.09, t1: 19.52, shot: 46, r: [960, 0, 960, 1080], rate: 1.00, push: [1.02, 1.14], fi: 0, fo: 0, z: 11 },
-
-    /* 19.52  four strips, faster --------------------------------- */
-    { t0: 19.52, t1: 19.95, shot: 16, r: [0, 0, 480, 1080], rate: 1.06, off: .16, push: [1.16, 1.02], fi: 0, fo: 0, z: 11, seam: [480] },
-    { t0: 19.52, t1: 19.95, shot: 32, r: [480, 0, 480, 1080], rate: 1.06, push: [1.02, 1.16], fi: 0, fo: 0, z: 11, seam: [960] },
-    { t0: 19.52, t1: 19.95, shot: 5, r: [960, 0, 480, 1080], rate: 1.06, off: .10, push: [1.16, 1.02], fi: 0, fo: 0, z: 11, seam: [1440] },
-    { t0: 19.52, t1: 19.95, shot: 20, r: [1440, 0, 480, 1080], rate: 1.06, off: .22, push: [1.02, 1.16], fi: 0, fo: 0, z: 11 },
-
-    /* 19.95  asymmetric triptych — wide middle, narrow wings ----- */
-    { t0: 19.95, t1: 20.47, shot: 11, r: [0, 0, 560, 1080], rate: .98, off: .10, push: [1.16, 1.02], fi: 0, fo: 0, z: 11, seam: [560], stretch: [.80, 1] },
-    { t0: 19.95, t1: 20.47, shot: 6, r: [560, 0, 800, 1080], rate: .98, off: .30, push: [1.02, 1.16], fi: 0, fo: 0, z: 11, seam: [1360] },
-    { t0: 19.95, t1: 20.47, shot: 18, r: [1360, 0, 560, 1080], rate: .98, off: .18, push: [1.16, 1.02], fi: 0, fo: 0, z: 11 },
-
-    /* 20.47  three-up ------------------------------------------- */
-    { t0: 20.47, t1: 20.90, shot: 14, r: [0, 0, 640, 1080], rate: 1.08, push: [1.18, 1.02], fi: 0, fo: 0, z: 11, seam: [640] },
-    { t0: 20.47, t1: 20.90, shot: 3, r: [640, 0, 640, 1080], rate: 1.08, off: .24, push: [1.02, 1.18], fi: 0, fo: 0, z: 11, seam: [1280] },
-    { t0: 20.47, t1: 20.90, shot: 45, r: [1280, 0, 640, 1080], rate: 1.08, off: .34, push: [1.18, 1.02], fi: 0, fo: 0, z: 11 },
-
-    /* 20.90  duo — the last beat before the wall ---------------- */
-    { t0: 20.90, t1: 21.38, shot: 21, r: [0, 0, 960, 1080], rate: 1.08, off: .30, push: [1.14, 1.02], fi: 0, fo: 0, z: 11, seam: [960] },
-    { t0: 20.90, t1: 21.38, shot: 16, r: [960, 0, 960, 1080], rate: 1.08, off: .34, push: [1.02, 1.14], fi: 0, fo: 0, z: 11 },
     /* --- D. 80 reels wall : 1.92s, impact only -------------------- */
     { t0: 21.33, t1: 23.25, shot: 'wall', r: [0, 0, 1920, 1080], rate: .90, push: [1.34, 1.00], fi: 0, fo: 0, z: 12 },
 
     /* --- E. wall × crew cross-cut — the climb ------------------- */
-    { t0: 23.25, t1: 23.68, shot: 29, r: [0, 0, 1920, 1080], rate: 1.00, off: .30, pos: '50% 28%', push: [1.04, 1.16], fi: 0, fo: 0, z: 13 },
+    { t0: 23.25, t1: 23.68, shot: 35, r: [0, 0, 1920, 1080], rate: 1.00, off: .34, pos: '50% 42%', push: [1.04, 1.16], fi: 0, fo: 0, z: 13, grade: GRADE },
     { t0: 23.68, t1: 24.11, shot: 'wall', off: 4.40, r: [0, 0, 1920, 1080], rate: .95, push: [1.22, 1.02], fi: 0, fo: 0, z: 13 },
     { t0: 24.11, t1: 24.55, shot: 'wall', off: 5.60, r: [0, 0, 960, 1080], rate: .95, push: [1.14, 1.02], fi: 0, fo: 0, z: 13, seam: [960] },
-    { t0: 24.11, t1: 24.55, shot: 22, r: [960, 0, 960, 1080], rate: 1.05, off: .16, push: [1.02, 1.16], fi: 0, fo: 0, z: 13 },
+    { t0: 24.11, t1: 24.55, shot: 15, r: [960, 0, 960, 1080], rate: 1.05, off: .16, push: [1.02, 1.16], fi: 0, fo: 0, z: 13, grade: GRADE },
 
     /* last hit — full bleed hook into the blue curtain ----------- */
     { t0: 24.55, t1: 25.02, shot: 28, off: .40, r: [0, 0, 1920, 1080], rate: .92, push: [1.06, 1.18], fi: 0, fo: 0, z: 14 },
@@ -163,53 +141,35 @@ window.TL = {
     { t: 4.60, y: 620, len: .9 },
     { t: 8.96, y: 520, len: 1.0 },
     { t: 10.69, y: 540, len: 1.0 },
-    { t: 11.58, y: 540, len: 1.0 },
-    { t: 12.48, y: 300, len: .8 },
-    { t: 13.32, y: 760, len: .9 },
-    { t: 14.28, y: 420, len: 1.0 },
+    { t: 11.76, y: 540, len: 1.0 },
+    { t: 12.66, y: 300, len: .8 },
+    { t: 13.50, y: 760, len: .9 },
+    { t: 14.54, y: 420, len: 1.0 },
     { t: 15.50, y: 540, len: 1.0 },
-    { t: 17.34, y: 340, len: .9 },
-    { t: 19.50, y: 700, len: .9 },
+    { t: 17.36, y: 540, len: .9 },
+    { t: 19.09, y: 540, len: .9 },
     { t: 21.31, y: 540, len: 1.0 }
   ],
 
   /* full-height blue curtain doors — fully closed at t, then swept open */
   curtains: [
-    { t: 15.58, in: .26, out: .15 }
+    { t: 15.58, in: .26, out: .15 },
+    { t: 21.27, in: .16, out: .34 }
   ],
 
-  /* v4 devices ---------------------------------------------------------
-     slits   : seven hard bands close the frame for one beat (X8 / slit)
-     strobes : colour-temperature hit on a cut boundary (Oakley)
-     inverts : single inverted frame — high-contrast black/white snap
+  /* v5 devices — restraint is the point here:
+     slits   : one soft band wipe, into the 80-reel wall
+     strobes : colour-temperature hit only at the two biggest cuts
+     inverts : a single inverted frame at the tone flip
      -------------------------------------------------------------------- */
-  slits: [
-    { t: 16.46, hold: .05 },
-    { t: 17.32, hold: .04 },
-    { t: 18.61, hold: .04 },
-    { t: 19.48, hold: .05 },
-    { t: 20.44, hold: .04 },
-    { t: 21.29, hold: .06 }
-  ],
+  slits: [],
 
   strobes: [
-    { t: 15.64, d: .14, c: '#5FC8FF', a: .18 },
-    { t: 16.07, d: .11, c: '#FF7A45', a: .14 },
-    { t: 17.36, d: .11, c: '#5FC8FF', a: .12 },
-    { t: 18.22, d: .11, c: '#FF7A45', a: .13 },
-    { t: 19.95, d: .11, c: '#5FC8FF', a: .12 },
-    { t: 20.47, d: .11, c: '#FF7A45', a: .13 },
-    { t: 21.33, d: .14, c: '#5FC8FF', a: .16 },
-    { t: 23.25, d: .12, c: '#FF7A45', a: .14 },
-    { t: 24.55, d: .12, c: '#5FC8FF', a: .14 }
+    { t: 15.64, d: .14, c: '#5FC8FF', a: .16 },
+    { t: 21.33, d: .14, c: '#5FC8FF', a: .14 }
   ],
 
   inverts: [
-    { t: 15.86, d: .042 },
-    { t: 17.18, d: .042 },
-    { t: 19.04, d: .042 },
-    { t: 20.66, d: .036 },
-    { t: 22.48, d: .042 },
-    { t: 24.12, d: .036 }
+    { t: 15.86, d: .040 }
   ]
 };
