@@ -860,8 +860,7 @@
 
   /* ============================================================ SCENE D */
   var wTl = $('wTl'), wTr = $('wTr'), wCount = $('wCount'), wNum = $('wNum'), wRule = $('wRule');
-  var wIdx = $('wIdx'), wIdxNum = $('wIdxNum');
-  var IDX = [23.25, 23.68, 24.11, 24.55];
+  var wIdx = $('wIdx');
 
   function sceneD(t) {
     /* the wall lands at 23.00 — the labels ride in on the hit and clear
