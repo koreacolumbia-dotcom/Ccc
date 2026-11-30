@@ -450,20 +450,12 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 }
 /* ================= C. FIELD — TONE FLIP SHOWCASE ================= */
 #sc-edit{background:transparent;z-index:14}
-#sc-edit::before{
-  content:'';position:absolute;left:0;top:0;width:1920px;height:190px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,5,6,.46) 0%,rgba(4,5,6,.16) 55%,rgba(4,5,6,0) 100%);
-}
 
 /* motion-graphic layer */
 .c-hud{
   position:absolute;left:96px;top:62px;right:96px;
   display:flex;align-items:center;justify-content:space-between;
   opacity:0;transition:opacity .16s linear;
-}
-.c-hud::before{
-  content:'';position:absolute;left:-110px;top:-64px;width:1060px;height:190px;z-index:-1;pointer-events:none;
-  background:radial-gradient(ellipse 50% 50% at 46% 50%, rgba(3,8,14,.88) 0%, rgba(3,8,14,.58) 44%, rgba(3,8,14,0) 78%);
 }
 #sc-edit.on .c-hud{opacity:1}
 .c-brand{
