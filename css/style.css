@@ -282,6 +282,13 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 
 /* ================= C. FIELD CHAPTERS ================= */
 #sc-edit{background:transparent;z-index:14}
+.c-coord{
+  position:absolute;left:96px;top:76px;display:flex;align-items:center;gap:14px;
+  font-family:'InterV';font-size:9.5px;font-weight:600;letter-spacing:.32em;
+  color:rgba(255,255,255,.42);opacity:0;
+  text-shadow:0 1px 12px rgba(0,0,0,.8);
+}
+.c-coord i{display:block;width:46px;height:1px;background:rgba(255,255,255,.30);font-style:normal}
 .chap{position:absolute;left:96px;bottom:118px;opacity:0;will-change:transform,opacity}
 .chap::before{
   content:'';position:absolute;left:-56px;top:-40px;right:-56px;bottom:-34px;pointer-events:none;z-index:-1;
@@ -313,12 +320,12 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 /* ================= D. WALL ================= */
 #sc-wall{background:transparent;z-index:16}
 #sc-wall::before{
-  content:'';position:absolute;left:0;top:0;width:1920px;height:200px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(4,5,6,.72) 0%,rgba(4,5,6,0) 100%);
+  content:'';position:absolute;left:0;top:0;width:1920px;height:220px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(4,5,6,.82) 0%,rgba(4,5,6,.34) 55%,rgba(4,5,6,0) 100%);
 }
 #sc-wall::after{
-  content:'';position:absolute;left:0;bottom:0;width:1920px;height:260px;pointer-events:none;
-  background:linear-gradient(0deg,rgba(4,5,6,.80) 0%,rgba(4,5,6,0) 100%);
+  content:'';position:absolute;left:0;bottom:0;width:1920px;height:330px;pointer-events:none;
+  background:linear-gradient(0deg,rgba(4,5,6,.90) 0%,rgba(4,5,6,.46) 46%,rgba(4,5,6,0) 100%);
 }
 #sc-wall > *{position:absolute;z-index:2}
 #sc-drop > *{z-index:2}
@@ -330,11 +337,12 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 .w-tl{left:96px;top:64px}
 .w-tr{right:96px;top:64px}
 #sc-wall .eyebrow{text-shadow:0 1px 16px rgba(0,0,0,.8)}
+.w-count .eyebrow{color:rgba(255,255,255,.62)}
 .w-count{
   position:absolute;left:96px;bottom:74px;display:flex;align-items:baseline;gap:18px;
 }
 .w-count b{
-  font-family:'GerTT';font-weight:700;font-size:86px;line-height:.9;
+  font-family:'GerTT';font-weight:700;font-size:68px;line-height:.9;
   letter-spacing:.01em;color:#fff;font-variant-numeric:tabular-nums;
   text-shadow:0 3px 30px rgba(0,0,0,.7);
 }

@@ -587,7 +587,10 @@
     { t0: 23.80, t1: 26.46 }
   ];
 
+  var cCoord = $('cCoord');
   function sceneC(t) {
+    var ck2 = ease.outCubic(tw(t, CUE.C + 0.10, CUE.C + 0.52)) * (1 - tw(t, 26.10, 26.42));
+    cCoord.style.opacity = r2(ck2);
     for (var i = 0; i < 4; i++) {
       var el = chs[i], c = CH[i];
       var on = t >= c.t0 && t <= c.t1 + 0.2;
