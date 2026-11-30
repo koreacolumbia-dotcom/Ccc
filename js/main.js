@@ -864,25 +864,23 @@
   var IDX = [23.25, 23.68, 24.11, 24.55];
 
   function sceneD(t) {
-    tagIn(wTl, t, 21.42, 21.76, 23.10, 23.40);
-    tagIn(wTr, t, 21.46, 21.80, 23.10, 23.40);
+    /* the wall lands at 23.00 — the labels ride in on the hit and clear
+       before the end card takes the frame */
+    tagIn(wTl, t, 23.06, 23.34, 24.82, 25.00);
+    tagIn(wTr, t, 23.10, 23.38, 24.82, 25.00);
 
-    var ck = ease.outCubic(tw(t, 21.44, 21.78)) * (1 - ease.inCubic(tw(t, 23.10, 23.40)));
+    var ck = ease.outCubic(tw(t, 23.08, 23.38)) * (1 - ease.inCubic(tw(t, 24.82, 25.00)));
     wCount.style.opacity = r2(ck);
-    wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 21.44, 21.84))) * 18) + 'px,0)';
-    var count = Math.floor(clamp((t - 21.40) / 0.019, 0, 80));
+    wCount.style.transform = 'translate3d(0,' + r1((1 - ease.outCubic(tw(t, 23.08, 23.46))) * 18) + 'px,0)';
+    /* 000 → 080 in about a second, then it holds on 080 */
+    var count = Math.floor(clamp((t - 23.08) / 0.0132, 0, 80));
     var cs = ('00' + count).slice(-3);
     if (wNum.textContent !== cs) wNum.textContent = cs;
 
-    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 21.54, 22.14)) * (1 - tw(t, 23.10, 23.40))) + 'px';
+    wRule.style.width = r1(280 * ease.inOutCubic(tw(t, 23.12, 23.64)) * (1 - tw(t, 24.80, 25.00))) + 'px';
 
-    /* montage index — one tick per cross-cut */
-    var idxA = ease.outCubic(tw(t, 23.28, 23.50));
-    wIdx.style.opacity = r2(idxA);
-    var ci = 0;
-    for (var i = 0; i < IDX.length; i++) if (t >= IDX[i]) ci = i;
-    var s = pad2(ci + 1);
-    if (wIdxNum.textContent !== s) wIdxNum.textContent = s;
+    /* the cross-cut index belonged to the old cut — the wall is one shot */
+    if (wIdx) wIdx.style.opacity = '0';
   }
 
   /* ============================================================ SCENE E
@@ -953,7 +951,8 @@
     { t: 15.10, a: 0.12, k: 0.035 },
     { t: 15.43, a: 0.34, k: 0.030 },
     { t: 15.64, a: 0.52, k: 0.045 },
-    { t: 21.33, a: 0.30, k: 0.060 },
+    { t: 21.33, a: 0.24, k: 0.060 },
+    { t: 23.00, a: 0.72, k: 0.085 },
     { t: 25.00, a: 0.55, k: 0.070 }
   ];
 
