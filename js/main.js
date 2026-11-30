@@ -1012,8 +1012,9 @@
       endReset();
     }
 
-    /* the block breathes in after the hit — and holds. Never dissolves. */
-    var s = 1 + 0.030 * ease.inOutSine(tw(t, 25.90, 29.60));
+    /* the block breathes in — and holds. Never dissolves. (unchanged from v6,
+       so the held frame at 30.00 is framed exactly as it was) */
+    var s = 1 + 0.034 * ease.inOutSine(tw(t, 25.40, 29.50));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
   }
 
