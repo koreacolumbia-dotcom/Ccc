@@ -671,6 +671,11 @@
     endLight.style.opacity = r2(lp * 0.9);
     endLight.style.transform = 'translate3d(' + r1(lx) + '%,0,0)';
 
+    /* the dark halo goes before the dissolve, so the word never reads as a shadow */
+    endW1.style.textShadow = t > 42.9
+      ? '0 0 0 rgba(0,0,0,0)'
+      : '0 0 58px rgba(245,214,138,.34), 0 12px 34px rgba(0,73,128,.55)';
+
     /* the lockup keeps pushing in, then dissolves by 45s */
     var s = 1 + 0.052 * ease.inOutSine(tw(t, 39.40, 44.70));
     setS(endStack, 'transform', 'scale(' + r3(s) + ')');
