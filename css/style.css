@@ -122,8 +122,8 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 #sc-name .veilA{
   position:absolute;inset:0;
   background:
-    radial-gradient(120% 100% at 12% 40%, rgba(6,7,8,.88) 0%, rgba(6,7,8,.72) 45%, rgba(6,7,8,.42) 100%),
-    linear-gradient(90deg, rgba(6,7,8,.86) 0%, rgba(6,7,8,.55) 46%, rgba(6,7,8,.30) 100%);
+    radial-gradient(120% 104% at 6% 46%, rgba(6,7,8,.90) 0%, rgba(6,7,8,.74) 40%, rgba(6,7,8,.40) 78%, rgba(6,7,8,.24) 100%),
+    linear-gradient(90deg, rgba(6,7,8,.74) 0%, rgba(6,7,8,.40) 44%, rgba(6,7,8,.14) 100%);
 }
 .push{position:absolute;inset:0;transform-origin:50% 48%;will-change:transform}
 
@@ -134,7 +134,7 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
   margin-top:16px;font-family:'InterV';font-size:10px;font-weight:500;
   letter-spacing:.28em;color:rgba(255,255,255,.32);
 }
-.hist-list{list-style:none;position:absolute;top:196px;left:0;width:470px}
+.hist-list{list-style:none;position:absolute;top:226px;left:120px;width:470px}
 .hist-list li{position:relative;padding:0 0 32px 0;display:block;opacity:0}
 .hist-list .idx{
   display:inline-block;width:38px;
@@ -272,7 +272,7 @@ video::-webkit-media-controls-overlay-play-button{display:none!important;-webkit
 
 /* ================= C. FIELD CHAPTERS ================= */
 #sc-edit{background:transparent;z-index:14}
-.ch{position:absolute;left:96px;bottom:118px;opacity:0;will-change:transform,opacity}
+.chap{position:absolute;left:96px;bottom:118px;opacity:0;will-change:transform,opacity}
 .ch-idx{
   font-family:'GerTT';font-weight:700;font-size:104px;line-height:.82;
   letter-spacing:-.02em;color:#fff;
